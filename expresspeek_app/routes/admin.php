@@ -58,6 +58,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         // Monthly rate uploads
         Route::get('/rates/import', [RateImportController::class, 'create'])->name('rates.import.create');
         Route::post('/rates/import', [RateImportController::class, 'store'])->name('rates.import.store');
+        Route::post('/rates/sync-drive', [RateImportController::class, 'syncDrive'])->name('rates.sync-drive');
 
         // Address Book
         Route::get('/address-book/manage', [AdminShipmentController::class, 'addressBookPage'])->name('address-book.page');

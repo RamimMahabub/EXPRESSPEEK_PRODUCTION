@@ -320,12 +320,14 @@ def parse_aramex_zones(path):
 
 
 def extract_aramex_zone_positions(header_row):
-    positions = []
+    # Map zone letter (A->1, B->2, ..., E->5) to its column index
+    positions = {}
 
     for index, cell in enumerate(header_row[1:], start=1):
         header = read_text(cell).upper()
         if re.fullmatch(r'[A-N]', header):
-            positions.append(index)
+            zone_number = ord(header) - 64  # A -> 1, B -> 2, ..., E -> 5
+            positions[zone_number] = index
 
     return positions
 
@@ -333,18 +335,19 @@ def parse_aramex_rates_up_to_10(path):
     if not path:
         return {'document': [], 'non_document': []}
     wb = openpyxl.load_workbook(path, data_only=True)
-    ws = wb['Table 1'] if 'Table 1' in wb.sheetnames else wb[wb.sheetnames[0]]
+    # Always read from the first inner sheet
+    ws = wb[wb.sheetnames[0]]
     document_rows = []
     non_document_rows = []
     mode = 'document'
-    zone_positions = []
+    zone_positions = {}
     for row in ws.iter_rows(values_only=True):
         if not row or row[0] is None:
             continue
         weight_col = str(row[0]).strip().lower()
         if 'non-document' in weight_col:
             mode = 'non_document'
-            zone_positions = []
+            zone_positions = {}
             continue
         if weight_col in ('kg', 'cost') or not weight_col:
             if weight_col == 'kg':
@@ -361,12 +364,18 @@ def parse_aramex_rates_up_to_10(path):
                 continue
                 
         slab_zones = {}
-        active_positions = zone_positions or list(range(1, min(15, len(row))))
-        for zone_number, position in enumerate(active_positions, start=1):
-            if position < len(row):
-                val = read_float(row[position])
-                if val is not None:
-                    slab_zones[zone_number] = val
+        if zone_positions:
+            for zone_number, position in zone_positions.items():
+                if position < len(row):
+                    val = read_float(row[position])
+                    if val is not None:
+                        slab_zones[zone_number] = val
+        else:
+            for zone_number, position in enumerate(range(1, min(15, len(row))), start=1):
+                if position < len(row):
+                    val = read_float(row[position])
+                    if val is not None:
+                        slab_zones[zone_number] = val
                     
         if slab_zones:
             if mode == 'document':
@@ -380,7 +389,8 @@ def parse_aramex_rates_above_10(path):
     if not path:
         return []
     wb = openpyxl.load_workbook(path, data_only=True)
-    ws = wb['Table 1'] if 'Table 1' in wb.sheetnames else wb[wb.sheetnames[0]]
+    # Always read from the first inner sheet
+    ws = wb[wb.sheetnames[0]]
     data = []
     
     headers = []
@@ -632,7 +642,7 @@ def parse_ocs(path):
 
 def parse_master(path):
     wb = openpyxl.load_workbook(path, data_only=True)
-    ws = wb['Table 1'] if 'Table 1' in wb.sheetnames else wb[wb.sheetnames[0]]
+    ws = wb.worksheets[0]
 
     data = {
         'providers': {},
@@ -802,11 +812,20 @@ def parse_fedex_rates(path):
     # --- Detect zone columns from header row (row index 2, 1-based row 3) ---
     header = rows[2]  # 0-indexed row 2 = row 3
     zone_cols = {}  # zone_number -> 0-based column index
+    has_uk_col = any('FOR UK' in read_text(c).upper() for c in header if c is not None)
+
     for col_i, cell in enumerate(header):
         text = read_text(cell).strip().upper()
         if len(text) == 1 and text.isalpha() and text >= 'A':
             zone_number = ord(text) - ord('A') + 1
             zone_cols[zone_number] = col_i
+            # If sheet does not have separate UK column, Zone D (4) also covers Zone M (13 - UK)
+            if zone_number == 4 and not has_uk_col:
+                zone_cols[13] = col_i
+        elif 'D (FOR UK)' in text or 'D(FOR UK)' in text or 'D FOR UK' in text:
+            zone_cols[13] = col_i
+        elif 'D REST' in text or 'D(REST)' in text:
+            zone_cols[4] = col_i
 
     def row_to_zone_rates(row):
         """Extract {zone_number: price} from a data row using detected columns."""
@@ -830,27 +849,28 @@ def parse_fedex_rates(path):
             continue
 
         first = read_text(row[0]).strip().lower()
+        first_clean = first.strip("'\" \t")
 
         # Section labels
-        if 'documents rate' in first or 'document rate' in first:
+        if 'documents rate' in first_clean or 'document rate' in first_clean:
             mode = 'document'
             previous_weight = None
             continue
-        if first == 'non-document' or first == 'non document':
+        if first_clean == 'non-document' or first_clean == 'non document':
             mode = 'non_document'
             previous_weight = None
             continue
             
-        band_match = re.match(r'^(\d{2,})(?:\s*-\s*\d+|\s*kg|\s*\+|k\+)', first.replace(' ', ''))
-        if band_match or ('10kg+' in first or '10 kg+' in first):
+        band_match = re.match(r'^(\d{1,3})(?:\s*-\s*\d+|\s*kg|\s*\+|k\+)', first_clean.replace(' ', ''))
+        if band_match or ('10kg+' in first_clean or '10 kg+' in first_clean):
             mode = 'per_kg'
             previous_weight = None
             
             # If this is just a section label with no data, skip to next row
-            if ('10kg+' in first or '10 kg+' in first) and (len(row) == 1 or not any(row[1:])):
+            if ('10kg+' in first_clean or '10 kg+' in first_clean) and (len(row) == 1 or not any(row[1:])):
                 continue
 
-            match = re.search(r'^(\d+)', first)
+            match = re.search(r'^(\d+)', first_clean)
             if match:
                 from_weight = float(match.group(1))
                 zones = row_to_zone_rates(row)
@@ -859,7 +879,7 @@ def parse_fedex_rates(path):
             continue
 
         # Numeric weight slab row
-        weight = read_float(row[0])
+        weight = read_float(first_clean)
         if weight is None:
             continue
 

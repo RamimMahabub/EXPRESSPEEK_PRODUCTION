@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\GoogleDriveRateSyncService;
 use App\Services\MonthlyRateImportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,13 +12,26 @@ use Throwable;
 
 class RateImportController extends Controller
 {
-    public function __construct(private MonthlyRateImportService $rateImportService)
-    {
+    public function __construct(
+        private MonthlyRateImportService $rateImportService,
+        private GoogleDriveRateSyncService $driveSyncService
+    ) {
     }
 
     public function create(): View
     {
         return view('admin.rates.import');
+    }
+
+    public function syncDrive(): RedirectResponse
+    {
+        try {
+            $summary = $this->driveSyncService->syncAll();
+            return back()->with('success', 'All rates successfully synced from Google Drive!')->with('import_summary', $summary);
+        } catch (Throwable $e) {
+            report($e);
+            return back()->with('error', 'Google Drive rate sync failed: ' . $e->getMessage());
+        }
     }
 
     public function store(Request $request): RedirectResponse

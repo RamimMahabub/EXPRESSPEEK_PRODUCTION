@@ -473,6 +473,7 @@
                         <p class="text-xs text-slate-400 mt-2 pl-1">We'll reach out to this number on WhatsApp.</p>
                     </div>
                 </div></div>
+                </div>
             </div>
 
             <hr class="border-white/10">

@@ -69,7 +69,10 @@ class QuoteService
 
             $carrierRates = $ratesByCarrier->get($carrier->id, collect());
             $carrierZone = $this->resolveZoneForCarrier($carrier, $countryCode, $zoneMap);
-            $price = $this->calculateCarrierPrice($carrier, $carrierRates, $countryCode, $carrierZone, $normalizedWeight, $shipmentType);
+            $effectiveWeight = ($this->isUpsBangladeshCarrier($carrier) || $this->isTgeCarrier($carrier) || (($this->isAramexCarrier($carrier) || $this->isFedexBangladeshCarrier($carrier)) && $weight > 10.0))
+                ? ceil($weight)
+                : $normalizedWeight;
+            $price = $this->calculateCarrierPrice($carrier, $carrierRates, $countryCode, $carrierZone, $effectiveWeight, $shipmentType);
 
             if ($price !== null && $price > 0) {
                 $basePrice = $price;
@@ -86,7 +89,7 @@ class QuoteService
                     'carrier'        => self::getDisplayName($carrier->name),
                     'shipment_type'  => $shipmentType,
                     'zone'           => $carrierZone,
-                    'weight'         => $normalizedWeight,
+                    'weight'         => $effectiveWeight,
                     'base_price'     => round($basePrice, 2),
                     'fuel_surcharge' => round($fuelSurcharge, 2),
                     'margin'         => round($margin, 2),
@@ -141,10 +144,14 @@ class QuoteService
             foreach ($products as $index => $product) {
                 $countryCode = strtoupper($product['country']);
                 $shipmentType = $product['type'];
-                $normalizedWeight = $this->normalizeWeight((float) $product['weight']);
+                $rawProductWeight = (float) $product['weight'];
+                $normalizedWeight = $this->normalizeWeight($rawProductWeight);
 
                 $carrierZone = $this->resolveZoneForCarrier($carrier, $countryCode, $zoneMap);
-                $price = $this->calculateCarrierPrice($carrier, $carrierRates, $countryCode, $carrierZone, $normalizedWeight, $shipmentType);
+                $effectiveWeight = ($this->isUpsBangladeshCarrier($carrier) || $this->isTgeCarrier($carrier) || ($this->isAramexCarrier($carrier) && $rawProductWeight > 10.0))
+                    ? ceil($rawProductWeight)
+                    : $normalizedWeight;
+                $price = $this->calculateCarrierPrice($carrier, $carrierRates, $countryCode, $carrierZone, $effectiveWeight, $shipmentType);
 
                 if ($price === null || $price <= 0) {
                     continue 2;
@@ -318,8 +325,8 @@ class QuoteService
 
         $zone = $carrierZones[$normalizedCountryCode] ?? null;
 
-        if ($zone === null && $this->isFedexBangladeshCarrier($carrier) && $normalizedCountryCode === 'UK') {
-            $zone = $carrierZones['GB'] ?? null;
+        if ($this->isFedexBangladeshCarrier($carrier) && in_array($normalizedCountryCode, ['GB', 'UK'], true)) {
+            return 13;
         }
 
         return $zone;
@@ -334,11 +341,24 @@ class QuoteService
             return null;
         }
 
-        if ($this->isTgeCarrier($carrier) && (!$this->isAustraliaCountry($countryCode) || $weight < self::TGE_MIN_WEIGHT_KG)) {
+        if ($this->isTgeCarrier($carrier) && (!$this->isAustraliaCountry($countryCode) || $weight <= self::TGE_MIN_WEIGHT_KG)) {
             return null;
         }
 
         $effectiveShipmentType = $shipmentType;
+        if ($effectiveShipmentType === 'document') {
+            if ($this->isFedexBangladeshCarrier($carrier)) {
+                if ($weight > 2.5) {
+                    $effectiveShipmentType = 'non_document';
+                }
+            } elseif ($weight > 2.0 && (
+                $this->isDhlBangladeshCarrier($carrier)
+                || $this->isAramexCarrier($carrier)
+                || $this->isMasterCarrier($carrier)
+            )) {
+                $effectiveShipmentType = 'non_document';
+            }
+        }
 
         if ($zone !== null) {
             if ($effectiveShipmentType === 'non_document' && $weight > 30.0) {
@@ -352,6 +372,18 @@ class QuoteService
             $zoneRates = $rates->filter(function (Rate $rate) use ($effectiveShipmentType, $zone): bool {
                 return $rate->shipment_type === $effectiveShipmentType && (int) $rate->zone === $zone;
             });
+
+            if ($effectiveShipmentType === 'non_document' && $weight > 10.0 && $zoneRates->contains('rate_type', 'per_kg')) {
+                $perKgRate = $zoneRates
+                    ->where('rate_type', 'per_kg')
+                    ->filter(fn (Rate $r): bool => (float) $r->weight_slab <= $weight)
+                    ->sortByDesc('weight_slab')
+                    ->first();
+
+                if ($perKgRate && $perKgRate->per_kg_rate !== null) {
+                    return $weight * (float) $perKgRate->per_kg_rate;
+                }
+            }
 
             $rate = $zoneRates
                 ->filter(function (Rate $r) use ($weight, $carrier): bool {
@@ -406,10 +438,10 @@ class QuoteService
             ->filter(function (Rate $r) use ($weight, $carrier): bool {
                 $slab = (float) $r->weight_slab;
                 if ($r->rate_type === 'per_kg' && in_array($slab, [5.0, 10.0, 15.0, 20.0, 21.0, 30.0, 31.0, 40.0, 50.0, 70.0], true)) {
-                    if ($this->isFedexBangladeshCarrier($carrier)) {
-                        return $slab <= $weight;
+                    if ($this->isDhlBangladeshCarrier($carrier)) {
+                        return $slab < $weight;
                     }
-                    return $slab < $weight;
+                    return $slab <= $weight;
                 }
                 return $slab <= $weight;
             })
@@ -597,6 +629,26 @@ class QuoteService
             'BANGLADESH FEDEX',
             'BD FEDEX',
         ], true);
+    }
+
+    protected function isMasterCarrier(Carrier $carrier): bool
+    {
+        $normalizedName = strtoupper(trim($carrier->name));
+
+        return in_array($normalizedName, [
+            'MASTER',
+            'MASTER-SF',
+            'MASTER -SF',
+            'MASTER- SF',
+            'MASTER-NICE',
+            'SINGAPORE-DHL',
+            'SINGAPORE-UPS',
+            'DUBAI-DHL',
+            'DUBAI-UPS',
+            'SINGAPORE-FEDEX',
+            'DUBAI-FEDEX',
+            'DUBAI-DHL/RISK',
+        ], true) || str_starts_with($normalizedName, 'MASTER') || str_starts_with($normalizedName, 'SINGAPORE-') || str_starts_with($normalizedName, 'DUBAI-');
     }
 
     protected function isAustraliaCountry(string $countryCode): bool
