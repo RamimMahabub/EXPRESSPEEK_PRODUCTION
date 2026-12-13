@@ -422,6 +422,7 @@
                 .auth-session-note { display:none; }
             }
         </style>
+        @include('partials.locale-fonts')
         @include('partials.meta-pixel')
     </head>
     <body class="antialiased">
@@ -430,6 +431,7 @@
                 <div class="auth-topbar-inner">
                     <a href="{{ route('home') }}" class="auth-topbar-logo" aria-label="Express Peek home"><img src="/images/express-peek-logo.webp" alt="Express Peek"></a>
                     <div class="auth-topbar-actions">
+                        <x-language-switcher variant="compact" />
                         <span class="auth-secure-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 20 6v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6l8-3Z"/><path d="m8 12 2.5 2.5L16 9"/></svg>Secure account portal</span>
                         <a href="{{ route('home') }}" class="auth-topbar-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>Back to home</a>
                     </div>

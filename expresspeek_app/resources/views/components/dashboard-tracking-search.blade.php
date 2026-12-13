@@ -6,24 +6,31 @@
     'lookupUnavailable' => false,
 ])
 
-<section id="track" class="dashboard-tracker" aria-labelledby="dashboard-tracking-title">
-    <div class="dashboard-tracker-content">
-        <span class="dashboard-tracker-kicker">Live shipment visibility</span>
-        <h2 id="dashboard-tracking-title" class="dashboard-tracker-title">Track every handoff without leaving Express Peek.</h2>
-        <p class="dashboard-tracker-copy">Use your Express Peek number or carrier reference to see the current status, delivery route, estimated arrival, and complete event history inside your dashboard.</p>
-        <form class="dashboard-tracker-form" method="GET" action="{{ $action }}">
-            <label class="dashboard-tracker-field">
-                <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                <input class="dashboard-tracker-input" name="tracking" value="{{ $trackingNumber }}" required autocomplete="off" placeholder="Enter tracking number" aria-label="Tracking number">
-            </label>
-            <button class="dashboard-tracker-button" type="submit">Track Shipment</button>
+<section id="track" class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 scroll-mt-24" aria-labelledby="dashboard-tracking-title">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+            <h2 id="dashboard-tracking-title" class="text-base font-bold text-[#0B1A3B]">Track a Shipment</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Enter an Express Peek or carrier tracking number for live status.</p>
+        </div>
+        <form method="GET" action="{{ $action }}" class="flex flex-col sm:flex-row gap-2 w-full lg:w-auto lg:min-w-[420px]">
+            <input
+                name="tracking"
+                value="{{ $trackingNumber }}"
+                required
+                autocomplete="off"
+                placeholder="Enter tracking number"
+                aria-label="Tracking number"
+                class="flex-1 h-10 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-[#0B1A3B] placeholder:text-slate-400 focus:outline-none focus:border-[#1652C5]"
+            >
+            <button type="submit" class="h-10 px-5 rounded-lg bg-[#1652C5] hover:bg-[#103F9A] text-white text-sm font-semibold transition-colors cursor-pointer shrink-0">
+                Track Shipment
+            </button>
         </form>
-        <div class="dashboard-tracker-benefits"><span><i></i>Express Peek updates</span><span><i></i>Carrier references supported</span><span><i></i>Secure lookup</span></div>
-        
-        <x-dashboard-tracking-results 
-            :shipment="$shipment" 
-            :error="$error" 
-            :lookup-unavailable="$lookupUnavailable" 
-        />
     </div>
+
+    <x-dashboard-tracking-results
+        :shipment="$shipment"
+        :error="$error"
+        :lookup-unavailable="$lookupUnavailable"
+    />
 </section>

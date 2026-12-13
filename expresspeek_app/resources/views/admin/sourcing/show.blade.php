@@ -48,6 +48,13 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
             Edit Request
         </a>
+        @if(filled($sourcingRequest->carrier_tracking_number) || in_array($sourcingRequest->status, ['shipped', 'completed'], true))
+            <a href="{{ route('admin.sourcing-requests.label', $sourcingRequest) }}" target="_blank"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-700 text-sm font-semibold text-white border border-fuchsia-500 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg>
+                Print Label
+            </a>
+        @endif
     </div>
     <span class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-bold
         bg-{{ $color }}-900/40 text-{{ $color }}-400 border border-{{ $color }}-800/50">
@@ -163,7 +170,12 @@
 
                             {{-- Details --}}
                             <div class="flex-1">
-                                <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-1.5">Description</p>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide">Description</p>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-bold">
+                                        Qty: {{ max((int) ($item->quantity ?? 1), 1) }}
+                                    </span>
+                                </div>
                                 <p class="text-gray-200 text-sm leading-relaxed whitespace-pre-wrap mb-4">{{ $item->product_description }}</p>
 
                                 @if($item->product_link)
@@ -321,6 +333,31 @@
                     <p class="mt-1.5 text-xs text-slate-500">
                         When set, searching this tracking number on ExpressPeek will open the carrier's live tracking page.
                     </p>
+                </div>
+
+                {{-- Parcel Weight, Pieces & Dimensions (for Shipping Label) --}}
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Weight (kg)</label>
+                        <input type="number" name="weight" step="0.01" min="0"
+                               value="{{ old('weight', $sourcingRequest->weight) }}"
+                               placeholder="e.g. 1.50"
+                               class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500 transition-colors placeholder-gray-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Pieces</label>
+                        <input type="number" name="total_packages" step="1" min="1"
+                               value="{{ old('total_packages', $sourcingRequest->total_packages ?? 1) }}"
+                               placeholder="1"
+                               class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500 transition-colors placeholder-gray-600">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wide mb-1.5">Dimensions <span class="font-normal text-slate-500">(optional)</span></label>
+                        <input type="text" name="dimensions"
+                               value="{{ old('dimensions', $sourcingRequest->dimensions) }}"
+                               placeholder="e.g. 30x20x15 cm"
+                               class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500 transition-colors placeholder-gray-600">
+                    </div>
                 </div>
 
                 {{-- Customer Comments --}}

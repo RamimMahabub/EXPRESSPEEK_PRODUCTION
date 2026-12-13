@@ -15,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectUsersTo('/dashboard');
 
+        $middleware->web(append: [
+            \App\Http\Middleware\SetLocale::class,
+            \App\Http\Middleware\TranslateResponse::class,
+        ]);
+
         // Trust Vercel proxy headers so request scheme/host are detected correctly.
         $middleware->trustProxies(at: '*');
         $middleware->validateCsrfTokens(except: [

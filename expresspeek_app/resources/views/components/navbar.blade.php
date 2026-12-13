@@ -18,6 +18,8 @@
     {{-- Right side --}}
     <div class="flex items-center gap-2 sm:gap-3">
 
+        <x-language-switcher variant="compact" />
+
         {{-- Notifications --}}
         <div x-data="notificationsComponent()" class="relative">
             <button @click="toggle()" class="relative p-2 rounded-xl text-slate-500 hover:text-violet-700 hover:bg-violet-50 transition-colors" aria-label="Notifications">

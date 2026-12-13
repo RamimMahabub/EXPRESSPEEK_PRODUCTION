@@ -284,9 +284,9 @@ class ShipmentController extends Controller
     }
     public function index(Request $request)
     {
-        $recordType = in_array($request->get('record_type', 'shipment'), ['shipment', 'sourcing', 'all'], true)
-            ? $request->get('record_type', 'shipment')
-            : 'shipment';
+        $recordType = in_array($request->get('record_type', 'all'), ['shipment', 'sourcing', 'all'], true)
+            ? $request->get('record_type', 'all')
+            : 'all';
         
         if ($recordType === 'sourcing' || $recordType === 'all') {
             $query = \App\Models\SourcingRequest::with(['user', 'carrier'])->latest();

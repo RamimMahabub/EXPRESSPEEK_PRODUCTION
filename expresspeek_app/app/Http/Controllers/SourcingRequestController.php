@@ -67,6 +67,7 @@ class SourcingRequestController extends Controller
             'destination_postal_code'=> 'nullable|string|max:20',
             'products'               => 'required|array|min:1',
             'products.*.description' => 'required|string|max:2000',
+            'products.*.quantity'    => 'nullable|integer|min:1|max:9999',
             'products.*.link'        => 'nullable|url|max:1000',
             'products.*.image'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ], [
@@ -164,12 +165,33 @@ class SourcingRequestController extends Controller
         foreach ($data['products'] as $productData) {
             $sourcing->items()->create([
                 'product_description' => $productData['description'],
+                'quantity'            => max((int) ($productData['quantity'] ?? 1), 1),
                 'product_link'        => $productData['link'] ?? null,
                 'product_image'       => $productData['image_path'] ?? null,
             ]);
         }
 
-        return redirect()->route('sourcing.success', ['ref' => $sourcing->reference_number]);
+        return redirect()
+            ->route('sourcing.success', ['ref' => $sourcing->reference_number])
+            ->with('sourcing_summary', [
+                'reference_number' => $sourcing->reference_number,
+                'customer_name' => $sourcing->customer_name,
+                'customer_company' => $sourcing->customer_company,
+                'customer_email' => $sourcing->customer_email,
+                'whatsapp' => trim($sourcing->whatsapp_country_code . ' ' . $sourcing->whatsapp_number),
+                'destination' => collect([
+                    $sourcing->destination_address,
+                    $sourcing->destination_city,
+                    $sourcing->destination_state,
+                    $sourcing->destination_postal_code,
+                    $sourcing->destination_country,
+                ])->filter()->implode(', '),
+                'items' => collect($data['products'])->map(fn ($item) => [
+                    'description' => $item['description'],
+                    'link' => $item['link'] ?? null,
+                    'has_image' => !empty($item['image_path']),
+                ])->values()->all(),
+            ]);
     }
 
     /**

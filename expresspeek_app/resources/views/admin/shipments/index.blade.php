@@ -8,31 +8,22 @@
 
 <div x-data="shipmentAnalytics()" class="shipment-workspace ship-shell flex flex-col gap-6">
 
-    <div class="ship-hero order-1 relative overflow-hidden rounded-[1.75rem] bg-slate-950 px-6 py-7 text-white shadow-[0_24px_70px_-28px_rgba(15,23,42,0.8)] sm:px-8">
-        <div class="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-indigo-500/30 blur-3xl"></div>
-        <div class="pointer-events-none absolute bottom-0 left-1/3 h-36 w-72 rounded-full bg-cyan-400/10 blur-3xl"></div>
-        <div class="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div class="max-w-2xl">
-            <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-indigo-300">Operations intelligence</p>
-            <h2 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Shipment control center</h2>
-            <p class="mt-2 text-sm leading-6 text-slate-300">Search, manage, and understand every shipment from one focused workspace.</p>
+    <header class="ops-header-bar order-1" style="margin-bottom:0;">
+        <div class="ops-header-copy">
+            <h1>Shipments</h1>
+            <p>Search, filter, and manage every shipment and sourcing order in one place.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            <a href="{{ route('admin.shipments.create') }}" class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-indigo-700 shadow-lg shadow-slate-950/20 transition hover:-translate-y-0.5 hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-white/70 focus:ring-offset-2 focus:ring-offset-indigo-950">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
-                Create shipment
+        <div class="ops-header-actions">
+            <a href="{{ route('admin.shipments.create') }}" class="ops-btn ops-btn-primary">
+                <svg class="ops-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                Create Shipment
             </a>
-            <a href="{{ route('volumetric-weight-calculator') }}" class="inline-flex items-center gap-2 rounded-full border border-indigo-300/30 bg-indigo-400/15 px-4 py-2 text-xs font-semibold text-indigo-100 transition hover:bg-indigo-400/25">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5h16v14H4Z"/><path d="M8 5v4M12 5v2M16 5v4"/></svg>
-                Weight calculator
+            <a href="{{ route('volumetric-weight-calculator') }}" class="ops-btn ops-btn-secondary">
+                Weight Calculator
             </a>
-            <div class="ship-live-pill inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-semibold text-slate-100 shadow-inner backdrop-blur">
-                <span class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50"></span><span class="relative h-2.5 w-2.5 rounded-full bg-emerald-400"></span></span>
-                <span x-text="recordTypeLabel()"></span>
-            </div>
+            <span class="ops-role-pill" style="padding:8px 12px;" x-text="recordTypeLabel()"></span>
         </div>
-        </div>
-    </div>
+    </header>
 
     {{-- Filter Bar --}}
     <div class="workspace-filters ship-filter-card premium-panel order-1 p-4 sm:p-5">
@@ -239,6 +230,11 @@
                         <td class="py-3 text-right">
                             <div x-show="!isDirty" class="flex items-center justify-end gap-2">
                                 @if($shipment->is_sourcing)
+                                    <a x-show="carrierTracking || ['shipped', 'completed'].includes(status)" style="display:none;" :href="`/admin/sourcing-requests/${id}/label`" target="_blank"
+                                       class="inline-flex items-center gap-1.5 rounded-xl border border-fuchsia-100 bg-fuchsia-50 px-3 py-2 text-xs font-bold text-fuchsia-700 transition hover:border-fuchsia-200 hover:bg-fuchsia-100"
+                                       onclick="this.className='inline-flex items-center gap-1.5 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition hover:border-emerald-200 hover:bg-emerald-100'">
+                                        Label
+                                    </a>
                                     <a href="{{ route('admin.sourcing-requests.show', $shipment) }}"
                                        class="ship-action-edit inline-flex items-center gap-1.5 rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 transition hover:border-indigo-200 hover:bg-indigo-100">
                                         Edit
@@ -627,7 +623,7 @@ document.addEventListener('alpine:init', () => {
         statuses: [],
         search: '',
         grouping: 'daily',
-        record_type: '{{ $recordType ?? "shipment" }}'
+        record_type: '{{ $recordType ?? "all" }}'
     },
     summary: { total: 0, pending: 0, inTransit: 0, delivered: 0, returned: 0, successRate: 0 },
     charts: {},
@@ -746,7 +742,7 @@ document.addEventListener('alpine:init', () => {
             all: 'All record types',
             shipment: 'Standard shipments',
             sourcing: 'Sourcing requests'
-        }[this.filters.record_type] || 'Standard shipments';
+        }[this.filters.record_type] || 'All record types';
     },
 
     activeFilterCount() {

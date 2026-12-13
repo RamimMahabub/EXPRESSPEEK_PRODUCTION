@@ -38,58 +38,58 @@
   }
 }
 
-/* Authenticated role panels share a deliberate daylight design system. */
+/* Authenticated role panels share a clean corporate logistics design system. */
 .role-panel {
-  color: #334155;
-  background: #f4f7fb;
+  color: #0B1A3B;
+  background: #F8FAFC;
 }
 
 .role-panel .panel-canvas {
-  background:
-    radial-gradient(circle at 82% 0%, rgba(237, 233, 254, 0.72), transparent 26rem),
-    linear-gradient(180deg, #f8fafc 0%, #f4f7fb 100%);
+  background: #F8FAFC;
 }
 
 .role-panel .panel-sidebar {
-  background: rgba(255, 255, 255, 0.98);
-  border-color: #e2e8f0;
-  box-shadow: 12px 0 32px rgba(15, 23, 42, 0.045);
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+  box-shadow: none;
 }
 
 .role-panel .panel-topbar {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: #e2e8f0;
-  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.02);
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+  box-shadow: none;
 }
 
 .role-panel .neon-button {
   color: #ffffff !important;
-  background: linear-gradient(90deg, #7c3aed, #4f46e5) !important;
-  border-color: #7c3aed !important;
-  box-shadow: 0 8px 18px rgba(124, 58, 237, 0.16) !important;
+  background: #1652C5 !important;
+  border-color: #1652C5 !important;
+  box-shadow: none !important;
 }
 
 .role-panel .neon-button:hover {
-  background: linear-gradient(90deg, #6d28d9, #4338ca) !important;
+  background: #103F9A !important;
+  border-color: #103F9A !important;
 }
 
 .role-panel .panel-content .neon-card {
   color: #334155;
-  background: rgba(255, 255, 255, 0.96) !important;
-  border-color: rgba(226, 232, 240, 0.95) !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035), 0 10px 28px rgba(15, 23, 42, 0.045) !important;
+  background: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  box-shadow: none !important;
 }
 
 .role-panel .panel-content .neon-card:hover {
-  border-color: #ddd6fe !important;
-  box-shadow: 0 16px 38px rgba(79, 70, 229, 0.09) !important;
+  border-color: #CBD5E1 !important;
+  box-shadow: 0 4px 12px rgba(11, 26, 59, 0.04) !important;
 }
 
-/* Translate legacy dark utility tokens inside role views into accessible light surfaces. */
-.role-panel .panel-content [class~="text-white"],
-.role-panel .panel-content [class~="text-gray-100"],
-.role-panel .panel-content [class~="text-gray-200"],
-.role-panel .panel-content [class~="text-slate-100"] {
+/* Translate legacy dark utility tokens inside role views into accessible light surfaces,
+   without breaking white text on solid/colored buttons, badges, or dark headers. */
+.role-panel .panel-content [class~="text-white"]:not(button):not(a):not([class*="bg-"]),
+.role-panel .panel-content [class~="text-gray-100"]:not(button):not(a):not([class*="bg-"]),
+.role-panel .panel-content [class~="text-gray-200"]:not(button):not(a):not([class*="bg-"]),
+.role-panel .panel-content [class~="text-slate-100"]:not(button):not(a):not([class*="bg-"]) {
   color: #0f172a !important;
 }
 
@@ -470,4 +470,253 @@
   .dashboard-tracker-benefits {
     gap: 10px;
   }
+}
+
+/* ==========================================================================
+   Express Peek Public Corporate Design System (.ep-public)
+   ========================================================================== */
+html.ep-public {
+  zoom: 1 !important;
+  scroll-behavior: smooth;
+}
+
+:root {
+  --ep-navy-950: #061026;
+  --ep-navy-900: #0B1A3B;
+  --ep-navy-800: #132856;
+  --ep-navy-700: #1D3A75;
+  --ep-blue-600: #1652C5;
+  --ep-blue-700: #103F9A;
+  --ep-blue-50: #EFF5FF;
+  --ep-amber-600: #C2610C;
+  --ep-amber-500: #D97706;
+  --ep-amber-50: #FFF8EE;
+  --ep-violet-700: #5B21B6;
+  --ep-surface: #FFFFFF;
+  --ep-surface-muted: #F5F7FA;
+  --ep-surface-subtle: #EAEFF6;
+  --ep-border: #DCE2EC;
+  --ep-border-strong: #C5D0E0;
+  --ep-ink: #0B1A3B;
+  --ep-ink-secondary: #475569;
+  --ep-ink-muted: #64748B;
+}
+
+.ep-public body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ep-ink);
+  background-color: var(--ep-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ep-public h1,
+.ep-public h2,
+.ep-public h3,
+.ep-public .ep-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.ep-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  /* Container & Section Rhythm */
+  .ep-container {
+    width: 100%;
+    max-width: 1280px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .ep-container {
+      padding-left: 1.75rem;
+      padding-right: 1.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ep-container {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+  }
+
+  /* Structural Surfaces */
+  .ep-panel {
+    background: var(--ep-surface);
+    border: 1px solid var(--ep-border);
+    border-radius: 6px;
+  }
+
+  .ep-panel-elevated {
+    background: var(--ep-surface);
+    border: 1px solid var(--ep-border);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(6, 16, 38, 0.08), 0 1px 3px rgba(6, 16, 38, 0.04);
+  }
+
+  /* Section Eyebrow */
+  .ep-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ep-blue-600);
+  }
+
+  .ep-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 1.5rem;
+    height: 2px;
+    background-color: currentColor;
+    flex-shrink: 0;
+  }
+
+  .ep-eyebrow-light {
+    color: #93B8FF;
+  }
+
+  .ep-eyebrow-amber {
+    color: var(--ep-amber-600);
+  }
+
+  /* Buttons */
+  .ep-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    padding: 0.75rem 1.375rem;
+    border-radius: 4px;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .ep-btn-primary {
+    background-color: var(--ep-blue-600);
+    color: #FFFFFF;
+    border: 1px solid var(--ep-blue-600);
+  }
+
+  .ep-btn-primary:hover:not(:disabled) {
+    background-color: var(--ep-blue-700);
+    border-color: var(--ep-blue-700);
+  }
+
+  .ep-btn-navy {
+    background-color: var(--ep-navy-900);
+    color: #FFFFFF;
+    border: 1px solid var(--ep-navy-900);
+  }
+
+  .ep-btn-navy:hover:not(:disabled) {
+    background-color: var(--ep-navy-800);
+    border-color: var(--ep-navy-800);
+  }
+
+  .ep-btn-amber {
+    background-color: var(--ep-amber-600);
+    color: #FFFFFF;
+    border: 1px solid var(--ep-amber-600);
+  }
+
+  .ep-btn-amber:hover:not(:disabled) {
+    background-color: #A34E08;
+    border-color: #A34E08;
+  }
+
+  .ep-btn-outline {
+    background-color: #FFFFFF;
+    color: var(--ep-navy-900);
+    border: 1px solid var(--ep-border-strong);
+  }
+
+  .ep-btn-outline:hover:not(:disabled) {
+    background-color: var(--ep-surface-muted);
+    border-color: var(--ep-navy-900);
+  }
+
+  .ep-btn-outline-light {
+    background-color: transparent;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .ep-btn-outline-light:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.7);
+  }
+
+  .ep-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  /* Form Controls */
+  .ep-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #334155;
+    margin-bottom: 0.45rem;
+  }
+
+  .ep-input,
+  .ep-select,
+  .ep-textarea {
+    width: 100%;
+    background-color: #FFFFFF;
+    border: 1px solid var(--ep-border-strong);
+    border-radius: 4px;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.9rem;
+    color: var(--ep-ink);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    outline: none;
+  }
+
+  .ep-input::placeholder,
+  .ep-textarea::placeholder {
+    color: #94A3B8;
+  }
+
+  .ep-input:focus,
+  .ep-select:focus,
+  .ep-textarea:focus {
+    border-color: var(--ep-blue-600);
+    box-shadow: 0 0 0 3px rgba(22, 82, 197, 0.14);
+  }
+
+  .ep-input-error {
+    border-color: #DC2626 !important;
+  }
+
+  .ep-error-text {
+    color: #B91C1C;
+    font-size: 0.78rem;
+    font-weight: 500;
+    margin-top: 0.35rem;
+  }
+}
+
+/* Alpine cloak safety */
+[x-cloak] {
+  display: none !important;
 }

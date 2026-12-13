@@ -2,13 +2,19 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\SourcingRequest;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use App\Models\CountryZone;
-use Illuminate\Support\Facades\DB;
 use App\Helpers\CountryHelper;
+use App\Http\Controllers\Controller;
+use App\Models\CountryZone;
+use App\Models\Shipment;
+use App\Models\SourcingRequest;
+use App\Support\Code128Barcode;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class SourcingRequestController extends Controller
 {
@@ -232,7 +238,14 @@ class SourcingRequestController extends Controller
             'carrier_tracking_number' => 'nullable|string|max:191',
             'carrier_id'      => 'nullable|exists:carriers,id',
             'shipment_id'     => 'nullable|exists:shipments,id',
+            'weight'          => 'nullable|numeric|min:0|max:99999',
+            'total_packages'  => 'nullable|integer|min:1|max:999',
+            'dimensions'      => 'nullable|string|max:100',
         ]);
+
+        if (empty($data['total_packages'])) {
+            $data['total_packages'] = 1;
+        }
 
         $originalStatus = $sourcingRequest->status;
         $sourcingRequest->update($data);
@@ -356,5 +369,102 @@ class SourcingRequestController extends Controller
             ->route('admin.sourcing-requests.show', $sourcingRequest)
             ->with('success', 'Product marked as rejected.')
             ->with('whatsapp_notify_link', $whatsappLink);
+    }
+
+    /**
+     * Render printable shipping label for a sourcing request.
+     */
+    public function printLabel(SourcingRequest $sourcingRequest)
+    {
+        abort_if(
+            blank($sourcingRequest->carrier_tracking_number) && ! in_array($sourcingRequest->status, [SourcingRequest::STATUS_SHIPPED, SourcingRequest::STATUS_COMPLETED], true),
+            404,
+            'Add a carrier tracking number or update status to Shipped before generating this label.'
+        );
+
+        $sourcingRequest->loadMissing(['carrier', 'items', 'user', 'shipment']);
+
+        $trackingNumber = (string) ($sourcingRequest->tracking_number ?: $sourcingRequest->reference_number);
+        $trackingUrl = route('track', ['tracking' => $trackingNumber]);
+        $hideTrackingQr = false;
+
+        $renderer = new ImageRenderer(new RendererStyle(220), new SvgImageBackEnd());
+        $qrSvg = (new Writer($renderer))->writeString($trackingUrl);
+        $barcodeSvg = Code128Barcode::svg($trackingNumber, 58, 2);
+
+        $logoMarkSvg = <<<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <circle cx="60" cy="56" r="42" fill="none" stroke="#0754a6" stroke-width="7"/>
+  <path d="M17 56 103 20 70 99 55 68z" fill="#073b91"/>
+  <path d="m17 56 38 12 48-48-61 37z" fill="#fff"/>
+  <path d="M69 99 55 68l48-48z" fill="#086fc2"/>
+  <path d="M11 92 35 78M8 103l29-18" fill="none" stroke="#164b9c" stroke-width="3"/>
+</svg>
+SVG;
+        $logoDataUri = 'data:image/svg+xml;base64,' . base64_encode($logoMarkSvg);
+        $pdfLogoPath = resource_path('images/express-peek-logo-pdf.png');
+        if (is_file($pdfLogoPath) && is_readable($pdfLogoPath)) {
+            $logoDataUri = 'data:image/png;base64,' . base64_encode(file_get_contents($pdfLogoPath));
+        }
+
+        $linked = $sourcingRequest->shipment;
+        $activeItems = $sourcingRequest->items
+            ->filter(fn ($item) => ($item->status ?? '') !== 'rejected')
+            ->map(fn ($item) => [
+                'name' => $item->product_description ?: $item->description ?: 'Sourced item',
+                'quantity' => max((int) ($item->quantity ?? 1), 1),
+                'value_per_item' => 0,
+            ])
+            ->values()
+            ->all();
+
+        $shipment = new Shipment([
+            'tracking_number' => $trackingNumber,
+            'carrier_tracking_number' => $sourcingRequest->carrier_tracking_number,
+            'carrier_name' => $sourcingRequest->carrier?->name ?: $sourcingRequest->carrier_name ?: 'Carrier',
+            'shipment_type' => $linked?->shipment_type ?: 'non_document',
+            'sender_is_business' => true,
+            'sender_company' => $linked?->sender_company ?: 'Express Peek',
+            'sender_name' => $linked?->sender_name ?: 'Express Peek Sourcing Hub',
+            'sender_address' => $linked?->sender_address ?: '62-63 Shena Kollayn Business Centre, Motijheel Rd',
+            'sender_address2' => $linked?->sender_address2,
+            'sender_address3' => $linked?->sender_address3,
+            'sender_city' => $linked?->sender_city ?: 'Dhaka',
+            'sender_state' => $linked?->sender_state,
+            'sender_postal_code' => $linked?->sender_postal_code ?: '1000',
+            'sender_country' => $linked?->sender_country ?: 'Bangladesh',
+            'sender_phone_code' => $linked?->sender_phone_code ?: '+880',
+            'sender_phone' => $linked?->sender_phone ?: '1400-659902',
+            'receiver_is_business' => (bool) $sourcingRequest->customer_is_business,
+            'receiver_company' => $sourcingRequest->customer_company,
+            'receiver_name' => $sourcingRequest->customer_name,
+            'receiver_address' => $sourcingRequest->destination_address ?: $sourcingRequest->customer_address,
+            'receiver_address2' => $sourcingRequest->destination_address2 ?: $sourcingRequest->customer_address2,
+            'receiver_address3' => $sourcingRequest->destination_address3 ?: $sourcingRequest->customer_address3,
+            'receiver_city' => $sourcingRequest->destination_city ?: $sourcingRequest->customer_city,
+            'receiver_state' => $sourcingRequest->destination_state ?: $sourcingRequest->customer_state,
+            'receiver_postal_code' => $sourcingRequest->destination_postal_code ?: $sourcingRequest->customer_postal_code,
+            'receiver_country' => $sourcingRequest->destination_country ?: $sourcingRequest->customer_country,
+            'receiver_phone_code' => $sourcingRequest->whatsapp_country_code,
+            'receiver_phone' => $sourcingRequest->whatsapp_number,
+            'items' => ! empty($activeItems) ? $activeItems : ($linked?->items ?: []),
+            'description' => 'Sourcing Request ' . $sourcingRequest->reference_number,
+            'packages' => $linked?->packages ?: [],
+            'total_packages' => $sourcingRequest->total_packages ?: ($linked?->total_packages ?: 1),
+            'total_weight' => $sourcingRequest->weight !== null ? (float) $sourcingRequest->weight : ($linked?->total_weight ?: ($linked?->weight ?: 0)),
+            'weight' => $sourcingRequest->weight !== null ? (float) $sourcingRequest->weight : ($linked?->weight ?: 0),
+            'dimensions' => $sourcingRequest->dimensions ?: $linked?->dimensions,
+        ]);
+        $shipment->setRelation('carrier', $sourcingRequest->carrier);
+        $shipment->setRelation('sender', $sourcingRequest->user);
+
+        return view('admin.shipments.label-print-v2', compact(
+            'shipment',
+            'trackingUrl',
+            'qrSvg',
+            'barcodeSvg',
+            'logoDataUri',
+            'hideTrackingQr'
+        ));
     }
 }

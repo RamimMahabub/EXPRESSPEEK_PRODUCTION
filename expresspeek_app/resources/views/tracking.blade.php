@@ -1,7 +1,8 @@
 @extends('layouts.customer')
+@php $isBn = app()->getLocale() === 'bn'; @endphp
 
-@section('seo_title', 'Track Your Parcel | ExpressPeek Bangladesh Courier Tracking')
-@section('seo_description', 'Track your international parcel shipped from Bangladesh in real-time. Enter your ExpressPeek tracking number for live status updates, delivery milestones, and estimated arrival.')
+@section('seo_title', $isBn ? 'পার্সেল ট্র্যাক করুন | এক্সপ্রেসপিক বাংলাদেশ কুরিয়ার' : 'Track Your Parcel | ExpressPeek Bangladesh Courier Tracking')
+@section('seo_description', $isBn ? 'বাংলাদেশ থেকে পাঠানো আপনার আন্তর্জাতিক পার্সেলের রিয়েল-টাইম অবস্থান ও ডেলিভারি আপডেট জানুন।' : 'Track your international parcel shipped from Bangladesh in real-time. Enter your ExpressPeek tracking number for live status updates, delivery milestones, and estimated arrival.')
 
 @push('head')
 <style>
@@ -26,56 +27,30 @@
 
 @section('content')
 <main class="min-h-screen bg-slate-50">
-    <section class="relative isolate overflow-hidden bg-slate-950">
-        <img
-            src="{{ asset('images/tracking-route-hero.webp') }}"
-            alt=""
-            width="1896"
-            height="830"
-            fetchpriority="high"
-            decoding="async"
-            class="tracking-hero-art pointer-events-none absolute inset-0 h-full w-full object-cover"
-            aria-hidden="true"
-        >
-        <div class="tracking-hero-shade pointer-events-none absolute inset-0" aria-hidden="true"></div>
-
-        <div class="relative mx-auto max-w-7xl px-6 py-20 sm:py-24 lg:py-28">
-            <div class="max-w-3xl">
-                <div class="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[.06] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-300 backdrop-blur-md">
-                    <span class="relative flex h-2 w-2">
-                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
-                        <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
-                    </span>
-                    Live global tracking
-                </div>
-                <h1 class="text-5xl font-semibold leading-[.98] tracking-[-0.055em] text-white sm:text-6xl lg:text-7xl">
-                    Every mile.<br><span class="bg-gradient-to-r from-violet-300 via-indigo-300 to-blue-400 bg-clip-text text-transparent">One clear view.</span>
+    <section class="bg-[#061026] text-white border-b border-white/10">
+        <div class="ep-container py-12 sm:py-16">
+            <div class="max-w-2xl">
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-white leading-tight mb-2">
+                    {{ $isBn ? 'পার্সেল ট্র্যাক করুন' : 'Track Shipment' }}
                 </h1>
-                <p class="mt-7 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
-                    Follow your shipment from pickup to doorstep with live events, clear milestones, and one secure tracking number.
+                <p class="text-slate-300 text-sm sm:text-base mb-7">
+                    {{ $isBn ? 'আপনার পার্সেলের সর্বশেষ অবস্থান জানতে ট্র্যাকিং নম্বর লিখুন।' : 'Enter your tracking number for live delivery updates.' }}
                 </p>
 
-                <form action="{{ route('track') }}" method="GET" class="mt-10 max-w-3xl rounded-[1.6rem] border border-white/15 bg-white/[.08] p-2.5 shadow-2xl shadow-black/30 backdrop-blur-xl">
-                    <div class="flex flex-col gap-2.5 sm:flex-row">
-                        <label for="tracking" class="sr-only">Tracking number</label>
+                <form action="{{ route('track') }}" method="GET" class="bg-white p-1.5 rounded-lg shadow-xl">
+                    <div class="flex flex-col gap-1.5 sm:flex-row">
+                        <label for="tracking" class="sr-only">{{ $isBn ? 'ট্র্যাকিং নম্বর' : 'Tracking number' }}</label>
                         <div class="relative min-w-0 flex-1">
-                            <svg class="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                            <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                             <input id="tracking" name="tracking" value="{{ $trackingNumber }}" required autofocus autocomplete="off" spellcheck="false"
-                                class="track-input tracking-search-input h-16 w-full rounded-[1.1rem] border-0 bg-white px-5 pr-4 font-mono text-sm font-semibold uppercase tracking-wide text-slate-950 shadow-sm placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:ring-0"
-                                placeholder="Enter your tracking number">
+                                class="h-12 w-full rounded-md border-0 bg-white pl-10 pr-4 font-mono text-sm font-semibold uppercase tracking-wide text-[#0B1A3B] placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none focus:ring-0"
+                                placeholder="{{ $isBn ? 'আপনার ট্র্যাকিং নম্বর লিখুন' : 'Enter your tracking number' }}">
                         </div>
-                        <button type="submit" class="group flex h-16 items-center justify-center gap-3 rounded-[1.1rem] bg-gradient-to-r from-violet-600 to-indigo-600 px-7 text-sm font-semibold text-white shadow-lg shadow-indigo-950/30 transition duration-200 hover:brightness-110 focus:outline-none focus:ring-4 focus:ring-violet-300/30 sm:min-w-[190px]">
-                            Track shipment
-                            <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                        <button type="submit" class="ep-btn ep-btn-primary h-12 px-7 text-sm font-semibold rounded-md shrink-0">
+                            {{ $isBn ? 'পার্সেল ট্র্যাক করুন' : 'Track Shipment' }}
                         </button>
                     </div>
                 </form>
-
-                <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-400">
-                    <span class="flex items-center gap-2"><svg class="h-3.5 w-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>Real-time events</span>
-                    <span class="flex items-center gap-2"><svg class="h-3.5 w-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>Secure lookup</span>
-                    <span>No account required</span>
-                </div>
             </div>
         </div>
     </section>
@@ -187,30 +162,21 @@
             </div>
         </section>
     @else
-        <section class="mx-auto max-w-7xl px-6 py-16 lg:py-24">
-            <div class="grid gap-10 pb-4 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
-                <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-violet-600">How it works</p>
-                    <h2 class="mt-3 text-3xl font-semibold tracking-[-0.035em] text-slate-950 sm:text-4xl">Clarity at every handoff.</h2>
-                </div>
-                <p class="max-w-2xl text-base leading-7 text-slate-500 lg:justify-self-end">No account, no complicated dashboard. Enter the number you already have and see the journey in seconds.</p>
-            </div>
-            <div class="grid md:grid-cols-3 gap-6 pt-12">
-                @foreach([
-                    ['01', 'Search', 'Enter your ExpressPeek or carrier reference in the secure tracker.', 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'],
-                    ['02', 'Follow', 'See every scan, route change, and location update in one timeline.', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'],
-                    ['03', 'Receive', 'Know when your shipment is out for delivery and ready to arrive.', 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
+        <section class="ep-container py-12">
+            <div class="grid md:grid-cols-3 gap-6">
+                @foreach($isBn ? [
+                    ['খুঁজুন', 'উপরের ঘরে আপনার এক্সপ্রেসপিক বা কুরিয়ার ট্র্যাকিং নম্বর লিখুন।'],
+                    ['অনুসরণ করুন', 'একটি সহজ টাইমলাইনে প্রতিটি স্ক্যান ও লোকেশন আপডেট দেখুন।'],
+                    ['বুঝে নিন', 'আপনার পার্সেল কখন ডেলিভারির জন্য বের হয়েছে তা সাথে সাথে জানুন।'],
+                ] : [
+                    ['Search', 'Enter your ExpressPeek or carrier reference above.'],
+                    ['Follow', 'See every scan and location update in one timeline.'],
+                    ['Receive', 'Know when your parcel is out for delivery.'],
                 ] as $item)
-                    <article class="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm hover:shadow-xl hover:border-violet-100 hover:-translate-y-1 transition-all duration-300 group">
-                        <div class="w-14 h-14 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item[3] }}"/>
-                            </svg>
-                        </div>
-                        <span class="font-mono text-xs font-bold text-violet-600 mb-2 block">{{ $item[0] }}</span>
-                        <h3 class="text-xl font-bold tracking-tight text-slate-900 mb-3">{{ $item[1] }}</h3>
-                        <p class="text-sm leading-relaxed text-slate-500">{{ $item[2] }}</p>
-                    </article>
+                    <div class="bg-white rounded-xl p-6 border border-slate-200">
+                        <h3 class="text-base font-bold text-[#0B1A3B] mb-1.5">{{ $item[0] }}</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">{{ $item[1] }}</p>
+                    </div>
                 @endforeach
             </div>
         </section>

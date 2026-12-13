@@ -89,6 +89,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::get('/sourcing-requests/create', [AdminSourcingController::class, 'create'])->name('sourcing-requests.create');
         Route::post('/sourcing-requests', [AdminSourcingController::class, 'store'])->name('sourcing-requests.store');
         Route::get('/sourcing-requests/{sourcingRequest}', [AdminSourcingController::class, 'show'])->name('sourcing-requests.show');
+        Route::get('/sourcing-requests/{sourcingRequest}/label', [AdminSourcingController::class, 'printLabel'])->name('sourcing-requests.label');
         Route::get('/sourcing-requests/{sourcingRequest}/edit', [AdminSourcingController::class, 'edit'])->name('sourcing-requests.edit');
         Route::put('/sourcing-requests/{sourcingRequest}/details', [AdminSourcingController::class, 'updateDetails'])->name('sourcing-requests.update-details');
         Route::put('/sourcing-requests/{sourcingRequest}', [AdminSourcingController::class, 'update'])->name('sourcing-requests.update');

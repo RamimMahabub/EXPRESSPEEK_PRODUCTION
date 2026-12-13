@@ -40,6 +40,9 @@ class SourcingRequest extends Model
         'carrier_tracking_number',
         'carrier_id',
         'carrier_name',
+        'weight',
+        'total_packages',
+        'dimensions',
         'admin_notes',
         'quoted_price',
         'quoted_currency',
@@ -68,6 +71,8 @@ class SourcingRequest extends Model
     {
         return [
             'quoted_price' => 'decimal:2',
+            'weight' => 'decimal:2',
+            'total_packages' => 'integer',
         ];
     }
 

@@ -23,6 +23,7 @@
     <style>
         body { font-family: 'Inter', sans-serif; }
     </style>
+    @include('partials.locale-fonts')
     @include('partials.meta-pixel')
 </head>
 <body class="role-panel h-full bg-slate-50 text-slate-800 antialiased">
@@ -85,6 +86,7 @@
             </div>
         </div>
         <div class="flex items-center gap-3 text-sm">
+            <x-language-switcher variant="compact" />
             <a href="{{ route('login') }}" class="rounded-xl border border-slate-300 px-4 py-2 text-slate-700 hover:bg-slate-50 transition-colors">Log in</a>
             <a href="{{ route('register') }}" class="rounded-xl bg-violet-600 px-4 py-2 text-white hover:bg-violet-700 transition-colors">Create account</a>
         </div>

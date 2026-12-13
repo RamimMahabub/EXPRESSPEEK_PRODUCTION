@@ -15,6 +15,7 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @include('partials.locale-fonts')
         @include('partials.meta-pixel')
     </head>
     <body class="font-sans antialiased">

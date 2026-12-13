@@ -159,9 +159,9 @@ class ShipmentService
      */
     public function getAnalytics(array $filters): array
     {
-        $recordType = in_array($filters['record_type'] ?? 'shipment', ['shipment', 'sourcing', 'all'], true)
-            ? ($filters['record_type'] ?? 'shipment')
-            : 'shipment';
+        $recordType = in_array($filters['record_type'] ?? 'all', ['shipment', 'sourcing', 'all'], true)
+            ? ($filters['record_type'] ?? 'all')
+            : 'all';
         $grouping = in_array($filters['grouping'] ?? 'daily', ['daily', 'weekly', 'monthly'], true)
             ? ($filters['grouping'] ?? 'daily')
             : 'daily';

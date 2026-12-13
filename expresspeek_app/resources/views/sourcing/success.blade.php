@@ -1,78 +1,141 @@
 @extends('layouts.customer')
 
-@section('title', 'Request Submitted — Sourcing')
+@section('seo_title', 'Shopping Request Confirmed | Shop from Bangladesh | ExpressPeek')
 
 @section('content')
-<section class="min-h-[70vh] flex items-center justify-center px-4 sm:px-6 py-20">
-    <div class="max-w-lg w-full text-center">
+@php
+    $summary = session('sourcing_summary');
+    $waText = urlencode('Hello Express Peek, I just submitted a Shop from Bangladesh request.' . ($ref ? ' Reference: ' . $ref : ''));
+@endphp
 
-        {{-- Animated Check --}}
-        <div class="relative mx-auto w-28 h-28 mb-8">
-            <div class="absolute inset-0 rounded-full bg-emerald-500/20 animate-ping"></div>
-            <div class="relative w-28 h-28 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-2xl shadow-emerald-500/40 bounce-in">
-                <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                </svg>
-            </div>
-        </div>
+<section class="bg-[#F5F7FA] py-12 sm:py-16 border-b border-[#DCE2EC]">
+    <div class="ep-container max-w-3xl">
 
-        <h1 class="text-3xl md:text-4xl font-black text-gray-900 mb-3">Request Submitted!</h1>
-        <p class="text-gray-600 text-base md:text-lg mb-6 leading-relaxed">
-            We've received your sourcing request. Our team will review it and reach out to you on WhatsApp within <strong>24 hours</strong>.
-        </p>
-
-        {{-- Reference Number --}}
-        @if($ref)
-        <div class="bg-violet-50 border-2 border-violet-200 rounded-2xl px-6 py-5 mb-8 inline-block w-full">
-            <p class="text-xs font-bold text-violet-500 uppercase tracking-widest mb-1">Your Reference Number</p>
-            <p class="text-3xl font-black text-violet-700 font-mono tracking-wider">{{ $ref }}</p>
-            <p class="text-xs text-violet-400 mt-2">Save this number to track your request status.</p>
-        </div>
-        @endif
-
-        {{-- What's Next --}}
-        <div class="bg-white border border-gray-200 rounded-2xl p-6 mb-8 text-left shadow-sm">
-            <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <svg class="w-5 h-5 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                </svg>
-                What happens next?
-            </h3>
-            <div class="space-y-3">
-                @foreach([
-                    ['icon' => 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z', 'text' => 'Our team searches for your product in Bangladesh', 'color' => 'violet'],
-                    ['icon' => 'M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.948V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z', 'text' => 'We contact you on WhatsApp with price and availability', 'color' => 'blue'],
-                    ['icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z', 'text' => 'After your approval, you pay and we purchase the item', 'color' => 'amber'],
-                    ['icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4', 'text' => 'We ship it directly to your destination with full tracking', 'color' => 'emerald'],
-                ] as $step)
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-{{ $step['color'] }}-100 flex items-center justify-center flex-shrink-0">
-                        <svg class="w-4 h-4 text-{{ $step['color'] }}-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $step['icon'] }}"/>
+        {{-- Confirmation Header Card --}}
+        <div class="ep-panel-elevated overflow-hidden mb-6">
+            <div class="bg-[#0B1A3B] px-6 sm:px-8 py-7 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-11 h-11 rounded bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                         </svg>
                     </div>
-                    <p class="text-sm text-slate-600">{{ $step['text'] }}</p>
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">Status: Request Received</p>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">Shopping Request Confirmed</h1>
+                    </div>
                 </div>
-                @endforeach
-            </div>
-        </div>
 
-        {{-- CTAs --}}
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="{{ route('sourcing.create') }}"
-               class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-700 text-white font-bold text-sm hover:shadow-lg hover:shadow-violet-500/30 transition-all">
-                Submit Another Request
-            </a>
-            <a href="{{ route('home') }}"
-               class="w-full sm:w-auto px-6 py-3 rounded-xl border-2 border-gray-300 text-gray-700 font-bold text-sm hover:border-violet-500 hover:text-violet-700 hover:bg-violet-50 transition-all">
-                Go to Homepage
-            </a>
+                @if($ref)
+                    <div class="bg-white/10 border border-white/15 rounded px-4 py-2.5 text-left sm:text-right shrink-0">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Reference Number</p>
+                        <p class="text-lg font-extrabold font-mono text-white tracking-wider mt-0.5">{{ $ref }}</p>
+                    </div>
+                @endif
+            </div>
+
+            <div class="p-6 sm:p-8 bg-white">
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
+                    Your Shop from Bangladesh request has been logged with our Dhaka sourcing desk. Our team will verify local product availability and message you on WhatsApp within <strong class="text-[#0B1A3B]">24 hours</strong> with full pricing.
+                </p>
+
+                {{-- Submitted Order Summary (when redirected from form submission) --}}
+                @if(is_array($summary))
+                    <div class="border border-[#DCE2EC] rounded-md overflow-hidden mb-6">
+                        <div class="bg-[#F5F7FA] border-b border-[#DCE2EC] px-5 py-3 flex items-center justify-between">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-[#0B1A3B]">Order Summary</h2>
+                            <span class="text-xs font-semibold text-slate-500 ep-tabular">{{ count($summary['items'] ?? []) }} item(s)</span>
+                        </div>
+
+                        <div class="p-5 space-y-5">
+                            {{-- Contact Details --}}
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm pb-4 border-b border-[#EAEFF6]">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Customer</p>
+                                    <p class="font-bold text-[#0B1A3B]">{{ $summary['customer_name'] }}</p>
+                                    @if(!empty($summary['customer_company']))
+                                        <p class="text-xs text-slate-500">{{ $summary['customer_company'] }}</p>
+                                    @endif
+                                    @if(!empty($summary['customer_email']))
+                                        <p class="text-xs text-slate-500 mt-0.5">{{ $summary['customer_email'] }}</p>
+                                    @endif
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">WhatsApp &amp; Destination</p>
+                                    <p class="font-semibold text-[#0B1A3B] ep-tabular">{{ $summary['whatsapp'] }}</p>
+                                    @if(!empty($summary['destination']))
+                                        <p class="text-xs text-slate-500 mt-0.5">{{ $summary['destination'] }}</p>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Requested Products --}}
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Requested Items</p>
+                                <ul class="divide-y divide-[#EAEFF6] border border-[#EAEFF6] rounded">
+                                    @foreach($summary['items'] ?? [] as $idx => $item)
+                                        <li class="px-4 py-3 text-sm">
+                                            <div class="flex items-start gap-2.5">
+                                                <span class="text-xs font-bold text-slate-400 ep-tabular pt-0.5">{{ $idx + 1 }}.</span>
+                                                <div class="min-w-0 flex-1">
+                                                    <p class="font-medium text-[#0B1A3B]">{{ $item['description'] }}</p>
+                                                    @if(!empty($item['link']))
+                                                        <a href="{{ $item['link'] }}" target="_blank" rel="noopener noreferrer" class="text-xs text-[#1652C5] hover:underline truncate block mt-0.5">{{ $item['link'] }}</a>
+                                                    @endif
+                                                    @if(!empty($item['has_image']))
+                                                        <span class="inline-block text-[11px] font-medium text-emerald-700 mt-1">Reference image attached</span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                {{-- Next Steps --}}
+                <div class="mb-7">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-[#0B1A3B] mb-4">What Happens Next</h2>
+                    <ol class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        @foreach([
+                            ['step' => '01', 'title' => 'Local Product Sourcing', 'text' => 'Our Dhaka team locates your requested items and checks store availability.'],
+                            ['step' => '02', 'title' => 'WhatsApp Price Quote', 'text' => 'We send you the item cost plus international courier fee within 24 hours.'],
+                            ['step' => '03', 'title' => 'Approval & Payment', 'text' => 'Once you confirm the quote, you complete payment and we purchase the order.'],
+                            ['step' => '04', 'title' => 'Export Packing & Tracking', 'text' => 'Your items are packed securely and dispatched internationally with live tracking.'],
+                        ] as $step)
+                            <li class="bg-[#F5F7FA] border border-[#DCE2EC] rounded p-4">
+                                <span class="text-xs font-extrabold text-[#1652C5] ep-tabular">{{ $step['step'] }}</span>
+                                <p class="text-sm font-bold text-[#0B1A3B] mt-1 mb-1">{{ $step['title'] }}</p>
+                                <p class="text-xs text-slate-600 leading-relaxed">{{ $step['text'] }}</p>
+                            </li>
+                        @endforeach
+                    </ol>
+                </div>
+
+                {{-- Actions --}}
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-[#EAEFF6]">
+                    <a href="https://wa.me/8801400659902?text={{ $waText }}" target="_blank" rel="noopener noreferrer"
+                       class="ep-btn ep-btn-primary">
+                        Message Us on WhatsApp
+                    </a>
+                    <a href="{{ route('sourcing.create') }}" class="ep-btn ep-btn-outline">
+                        Submit Another Request
+                    </a>
+                    <a href="{{ route('home') }}" class="ep-btn ep-btn-outline sm:ml-auto">
+                        Return to Homepage
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
-<style>
-    @keyframes bounceIn { 0%{transform:scale(0.5);opacity:0} 70%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
-    .bounce-in { animation: bounceIn 0.6s cubic-bezier(0.36,0.07,0.19,0.97) forwards; }
-</style>
+<script>
+    try {
+        localStorage.removeItem('sourcing_form_data');
+        localStorage.removeItem('sourcing_cart');
+    } catch (e) {}
+</script>
 @endsection
