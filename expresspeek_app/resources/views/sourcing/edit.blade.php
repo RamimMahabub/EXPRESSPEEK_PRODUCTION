@@ -6,7 +6,7 @@
 @push('head')
 <style>
     .sourcing-hero {
-        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4c1d95 100%);
+        background: #0B1A3B;
         position: relative;
         overflow: hidden;
     }
@@ -14,21 +14,10 @@
         content: '';
         position: absolute;
         inset: 0;
-        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-    }
-    .step-line::after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 100%;
-        width: 100%;
-        height: 2px;
-        background: linear-gradient(90deg, #7c3aed, transparent);
-        transform: translateY(-50%);
+        background: radial-gradient(circle at 80% 20%, rgba(22, 82, 197, 0.25), transparent 55%);
     }
     .form-card {
-        background: rgba(255,255,255,0.97);
-        backdrop-filter: blur(20px);
+        background: #ffffff;
     }
     .input-field {
         width: 100%;
@@ -42,85 +31,48 @@
         outline: none;
     }
     .input-field:focus {
-        border-color: #8b5cf6;
-        box-shadow: 0 0 0 4px rgba(139,92,246,0.1);
+        border-color: #1652C5;
+        box-shadow: 0 0 0 3px rgba(22, 82, 197, 0.12);
     }
     .input-field::placeholder { color: #94a3b8; }
     .form-label {
         display: block;
         font-size: 0.8125rem;
-        font-weight: 500;
-        color: #64748b;
+        font-weight: 600;
+        color: #475569;
         margin-bottom: 0.375rem;
     }
     .upload-zone {
-        border: 2px dashed #e2e8f0;
+        border: 2px dashed #cbd5e1;
         border-radius: 0.75rem;
-        padding: 2rem 1.5rem;
+        padding: 1rem;
         text-align: center;
         cursor: pointer;
         transition: all 0.2s;
-        background: #ffffff;
+        background: #f8fafc;
     }
     .upload-zone:hover, .upload-zone.dragover {
-        border-color: #8b5cf6;
-        background: #faf5ff;
-    }
-    .phone-wrapper {
-        display: flex;
-        gap: 0;
-        border: 1px solid #e2e8f0;
-        border-radius: 0.75rem;
-        overflow: hidden;
-        background: #ffffff;
-        transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .phone-wrapper:focus-within {
-        border-color: #8b5cf6;
-        box-shadow: 0 0 0 4px rgba(139,92,246,0.1);
-    }
-    .phone-select {
-        border: none;
-        background: transparent;
-        padding: 0.75rem 0.625rem;
-        font-size: 0.875rem;
-        font-weight: 500;
-        color: #334155;
-        outline: none;
-        flex-shrink: 0;
-        cursor: pointer;
-        border-right: 1px solid #e2e8f0;
-    }
-    .phone-input {
-        border: none;
-        background: transparent;
-        padding: 0.75rem 1rem;
-        font-size: 0.875rem;
-        color: #0f172a;
-        outline: none;
-        flex: 1;
-        min-width: 0;
+        border-color: #1652C5;
+        background: #eff6ff;
     }
     .submit-btn {
         width: 100%;
-        padding: 1rem 2rem;
-        background: linear-gradient(135deg, #7c3aed, #2563eb);
-        color: white;
-        font-weight: 800;
-        font-size: 1rem;
+        padding: 0.95rem 2rem;
+        background: #1652C5;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.95rem;
         border: none;
-        border-radius: 1rem;
+        border-radius: 0.875rem;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: background-color 0.15s, opacity 0.15s;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 0.625rem;
-        box-shadow: 0 8px 25px rgba(124,58,237,0.35);
     }
-    .submit-btn:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 12px 30px rgba(124,58,237,0.4); }
-    .submit-btn:active { transform: translateY(0); }
-    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .submit-btn:hover { background: #1243a3; }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
     .error-msg { color: #dc2626; font-size: 0.78rem; margin-top: 0.35rem; font-weight: 500; }
     @keyframes bounceIn { 0%{transform:scale(0.6);opacity:0} 70%{transform:scale(1.05)} 100%{transform:scale(1);opacity:1} }
     .input-with-icon-left {
@@ -134,60 +86,46 @@
 
 @section('content')
 
-{{-- ===== HERO ===== --}}
-<section class="sourcing-hero py-12 md:py-24">
-    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 text-center">
-        {{-- Badge --}}
-        <div class="inline-flex items-center gap-2 bg-white/15 border border-white/25 text-white text-xs font-bold px-4 py-2 rounded-full mb-6 backdrop-blur-sm">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            🇧🇩 Shop from Bangladesh
-        </div>
-
-        <h1 class="text-3xl md:text-5xl lg:text-6xl font-black text-white leading-tight mb-5">
-            Want Something from<br class="hidden sm:block">
-            <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-300 to-pink-300">Bangladesh?</span>
+{{-- ===== COMPACT HEADER ===== --}}
+<section class="sourcing-hero py-10 md:py-14">
+    <div class="relative max-w-3xl mx-auto px-4 sm:px-6 text-center">
+        <p class="text-xs font-semibold uppercase tracking-widest text-blue-300 mb-2">Shop From Bangladesh</p>
+        <h1 class="text-2xl md:text-3xl font-bold text-white tracking-tight">
+            Edit Sourcing Request {{ $sourcingRequest->reference_number ?? '' }}
         </h1>
-        <p class="text-violet-200 text-base md:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
-            Living abroad? We'll find it, buy it, and deliver it right to your door — anywhere in the world.
-            Just tell us what you need.
+        <p class="text-slate-300 text-sm mt-2">
+            Update recipient details or requested products below and save your changes.
         </p>
-
-        {{-- 3-Step Process --}}
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-2">
-            @foreach([
-                ['num' => '1', 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2', 'title' => 'Submit Request', 'desc' => 'Fill the form below'],
-                ['num' => '2', 'icon' => 'M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.948V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z', 'title' => 'We Contact You', 'desc' => 'Via WhatsApp'],
-                ['num' => '3', 'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4', 'title' => 'We Ship It', 'desc' => 'To your destination'],
-            ] as $step)
-            <div class="bg-white/10 border border-white/20 rounded-2xl p-4 backdrop-blur-sm">
-                <div class="w-9 h-9 rounded-xl bg-violet-500/40 border border-violet-400/40 flex items-center justify-center mx-auto mb-2.5">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $step['icon'] }}"/>
-                    </svg>
-                </div>
-                <p class="text-white font-black text-xs sm:text-sm">{{ $step['title'] }}</p>
-                <p class="text-violet-300 text-xs mt-0.5">{{ $step['desc'] }}</p>
-            </div>
-            @endforeach
-        </div>
     </div>
 </section>
 
 {{-- ===== FORM SECTION ===== --}}
-<section class="max-w-3xl mx-auto px-4 sm:px-6 -mt-8 pb-20">
-    <div class="form-card rounded-3xl shadow-2xl border border-white/10 overflow-hidden">
+<section class="max-w-3xl mx-auto px-4 sm:px-6 -mt-6 pb-20">
+    <div class="form-card rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
 
         {{-- Form Header --}}
-        <div class="bg-gradient-to-r from-violet-600 to-blue-700 px-6 sm:px-8 py-6">
-            <h2 class="text-lg sm:text-xl font-black text-white">Shop From Bangladesh Form</h2>
-            <p class="text-violet-200 text-xs sm:text-sm mt-1">All fields marked * are required. We'll reply on WhatsApp within 24 hours.</p>
+        <div class="bg-[#0B1A3B] px-6 sm:px-8 py-5 border-b border-slate-800">
+            <h2 class="text-base sm:text-lg font-bold text-white">Shop From Bangladesh Form</h2>
+            <p class="text-slate-300 text-xs sm:text-sm mt-0.5">All fields marked * are required.</p>
         </div>
 
         {{-- Success Flash --}}
         @if(session('success'))
-        <div class="mx-6 sm:mx-8 mt-6 bg-emerald-50 border border-emerald-200 text-emerald-700 px-5 py-4 rounded-2xl flex items-center gap-3">
+        <div class="mx-6 sm:mx-8 mt-6 bg-emerald-50 border border-emerald-200 text-emerald-700 px-5 py-4 rounded-xl flex items-center gap-3 text-sm">
             <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             {{ session('success') }}
+        </div>
+        @endif
+
+        {{-- Validation Errors Summary --}}
+        @if($errors->any())
+        <div class="mx-6 sm:mx-8 mt-6 bg-blue-50 border border-blue-200 text-slate-800 px-5 py-4 rounded-xl text-sm">
+            <p class="font-semibold text-[#0B1A3B] mb-1.5">Please check the following details before saving:</p>
+            <ul class="list-disc list-inside space-y-1 text-slate-700">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
         @endif
 
@@ -200,9 +138,9 @@
 
             {{-- ─── SECTION: Your Info ─── --}}
             <div>
-                <h3 class="text-xs font-black text-violet-600 uppercase tracking-widest mb-5 flex items-center gap-2">
-                    <span class="w-5 h-5 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center text-[10px] font-black">1</span>
-                    Your Contact Information
+                <h3 class="text-xs font-bold text-[#0B1A3B] uppercase tracking-widest mb-5 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-md bg-[#0B1A3B] text-white flex items-center justify-center text-[10px] font-bold">1</span>
+                    Contact & Delivery Information
                 </h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     {{-- Name --}}
@@ -226,9 +164,11 @@
                     <div class="md:col-span-2">
                         <div
                             x-data="{
-                                open: false, q: '', hi: -1,
-                                selectedCode: '{{ old('destination_country_code', $sourcingRequest->destination_country_code) }}',
-                                selectedName: '{{ old('destination_country', $sourcingRequest->destination_country) }}',
+                                open: false,
+                                q: @js(old('destination_country', $sourcingRequest->destination_country ?? '')),
+                                hi: -1,
+                                selectedCode: @js(old('destination_country_code', $sourcingRequest->destination_country_code ?? '')),
+                                selectedName: @js(old('destination_country', $sourcingRequest->destination_country ?? '')),
                                 get opts() {
                                     const all = window.SOURCING_COUNTRIES || [];
                                     if (!this.q) return all;
@@ -250,25 +190,26 @@
                                     }
                                     return [...byStart, ...byContains];
                                 },
-                                pick(c) { 
-                                    this.selectedCode = c.code; 
-                                    this.selectedName = c.name; 
-                                    this.q = c.name; 
-                                    this.open = false; 
-                                    this.hi = -1; 
+                                pick(c) {
+                                    this.selectedCode = c.code;
+                                    this.selectedName = c.name;
+                                    this.q = c.name;
+                                    this.open = false;
+                                    this.hi = -1;
                                     $dispatch('update-phone-country', c.code);
                                 },
-                                clear() { this.selectedCode = ''; this.selectedName = ''; this.q = ''; },
-                                onFocus() { this.open = true; if (this.selectedCode) this.q = ''; },
+                                clear() { this.selectedCode = ''; this.selectedName = ''; this.q = ''; this.open = true; },
+                                onFocus() { this.open = true; if (this.selectedName && this.q === this.selectedName) this.q = ''; },
+                                onClose() { this.open = false; if (this.selectedName) this.q = this.selectedName; },
                                 onKey(e) {
                                     if (!this.open) return;
                                     if (e.key === 'ArrowDown') { e.preventDefault(); this.hi = Math.min(this.hi + 1, this.opts.length - 1); }
                                     else if (e.key === 'ArrowUp') { e.preventDefault(); this.hi = Math.max(this.hi - 1, 0); }
-                                    else if (e.key === 'Enter') { e.preventDefault(); if (this.hi >= 0) this.pick(this.opts[this.hi]); }
-                                    else if (e.key === 'Escape') { this.open = false; }
+                                    else if (e.key === 'Enter') { e.preventDefault(); if (this.hi >= 0 && this.opts[this.hi]) this.pick(this.opts[this.hi]); }
+                                    else if (e.key === 'Escape') { this.onClose(); }
                                 }
                             }"
-                            @click.away="open = false; if (!selectedCode) q = ''; else q = selectedName;"
+                            @click.away="onClose()"
                             class="relative"
                         >
                             <label class="form-label">Destination Country *</label>
@@ -285,14 +226,14 @@
                                     id="destination_country_search"
                                     required
                                 >
-                                <button x-show="selectedCode" type="button" @click="clear()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-500 transition-colors">
+                                <button x-show="selectedName" type="button" @click="clear()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
                             </div>
-                            <div x-show="open" x-transition class="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-2xl z-50 max-h-56 overflow-y-auto">
+                            <div x-show="open" x-transition class="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 max-h-64 overflow-y-auto">
                                 <template x-for="(c, i) in opts" :key="c.code">
-                                    <div @click="pick(c)" :class="hi === i ? 'bg-violet-50 text-violet-700' : 'text-gray-700 hover:bg-gray-50'"
-                                        class="flex items-center justify-between px-4 py-3 text-sm cursor-pointer transition-colors min-h-[44px]">
+                                    <div @click="pick(c)" :class="hi === i ? 'bg-blue-50 text-[#1652C5]' : 'text-slate-700 hover:bg-slate-50'"
+                                        class="flex items-center justify-between px-4 py-2.5 text-sm cursor-pointer transition-colors min-h-[42px]">
                                         <span x-text="c.name"></span>
                                         <span x-text="c.code" class="text-xs font-mono text-slate-400 ml-2 shrink-0"></span>
                                     </div>
@@ -301,9 +242,9 @@
                             </div>
 
                             {{-- Hidden inputs for form submission --}}
-                            <input type="hidden" name="destination_country" :value="selectedName">
+                            <input type="hidden" name="destination_country" :value="selectedName || q">
                             <input type="hidden" name="destination_country_code" :value="selectedCode">
-                            
+
                             @error('destination_country')
                                 <p class="error-msg mt-1.5">{{ $message }}</p>
                             @enderror
@@ -473,12 +414,13 @@
             {{-- ─── SECTION: Product Details ─── --}}
             <div>
                 @php
-                    $oldProducts = old('products');
+                    $oldProducts = old('items', old('products'));
                     if (!is_array($oldProducts) || empty($oldProducts)) {
                         $oldProducts = $sourcingRequest->items->map(function($item) {
                             return [
                                 'id' => $item->id,
                                 'description' => $item->product_description,
+                                'quantity' => max(1, (int) ($item->quantity ?? 1)),
                                 'link' => $item->product_link,
                                 'image_url' => $item->product_image ? Storage::url($item->product_image) : null,
                                 'status' => $item->status,
@@ -487,120 +429,138 @@
                         })->toArray();
                     }
                     if (empty($oldProducts)) {
-                        $oldProducts = [['description' => '', 'link' => '']];
+                        $oldProducts = [['description' => '', 'quantity' => 1, 'link' => '']];
                     }
-                    $mappedProducts = array_map(function($p) {
+                    $mappedProducts = array_values(array_map(function($p) {
                         return [
-                            'id' => $p['id'] ?? uniqid(),
-                            'existing_id' => $p['id'] ?? null,
-                            'desc' => $p['description'] ?? '',
-                            'link' => $p['link'] ?? '',
+                            'id' => (string) ($p['id'] ?? uniqid('item_')),
+                            'existing_id' => !empty($p['id']) && is_numeric($p['id']) ? (int) $p['id'] : null,
+                            'desc' => (string) ($p['description'] ?? ''),
+                            'qty' => max(1, (int) ($p['quantity'] ?? 1)),
+                            'link' => (string) ($p['link'] ?? ''),
                             'image_url' => $p['image_url'] ?? null,
                             'status' => $p['status'] ?? null,
                             'rejection_reason' => $p['rejection_reason'] ?? null,
+                            'needsDescription' => false,
                         ];
-                    }, $oldProducts);
+                    }, $oldProducts));
                 @endphp
-                <div x-data='{
-                    products: @json($mappedProducts),
-                    editingId: null,
-                    init() {
-                        if(this.products.length > 0 && !this.products[0].desc) {
-                            this.editingId = this.products[0].id;
+                <script>
+                    window.EDIT_SOURCING_PRODUCTS = @json($mappedProducts);
+                </script>
+                <div
+                    id="edit-products-manager"
+                    x-data="{
+                        products: window.EDIT_SOURCING_PRODUCTS || [],
+                        editingId: null,
+                        init() {
+                            if (this.products.length > 0 && !this.products[0].desc) {
+                                this.editingId = this.products[0].id;
+                            }
+                            const form = document.getElementById('sourcing-form');
+                            if (form) {
+                                form.addEventListener('submit', (e) => {
+                                    const missing = this.products.find(p => !String(p.desc || '').trim());
+                                    if (missing) {
+                                        e.preventDefault();
+                                        missing.needsDescription = true;
+                                        this.editingId = missing.id;
+                                        this.$nextTick(() => {
+                                            const idx = this.products.indexOf(missing);
+                                            const el = document.getElementById('edit_product_desc_' + idx);
+                                            if (el) {
+                                                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                el.focus();
+                                            }
+                                        });
+                                    }
+                                }, true);
+                            }
+                        },
+                        addProduct() {
+                            const id = 'new_' + Date.now().toString();
+                            this.products.push({ id, existing_id: null, desc: '', qty: 1, link: '', image_url: null, status: null, rejection_reason: null, needsDescription: false });
+                            this.editingId = id;
+                        },
+                        editProduct(id) {
+                            this.editingId = id;
+                        },
+                        removeProduct(id) {
+                            if (this.products.length > 1) {
+                                this.products = this.products.filter(p => p.id !== id);
+                            }
+                        },
+                        copyProduct(product) {
+                            const id = 'copy_' + Date.now().toString();
+                            this.products.push({ id, existing_id: null, desc: product.desc, qty: product.qty || 1, link: product.link, image_url: null, status: null, rejection_reason: null, needsDescription: false });
+                        },
+                        closeProduct(product) {
+                            if (product && !String(product.desc || '').trim()) {
+                                product.needsDescription = true;
+                                return;
+                            }
+                            if (product) product.needsDescription = false;
+                            this.editingId = null;
+                        },
+                        previewImg(e, idx) {
+                            const file = e.target.files[0];
+                            if (file) {
+                                const reader = new FileReader();
+                                reader.onload = (evt) => {
+                                    document.getElementById('upload-placeholder-' + idx).classList.add('hidden');
+                                    document.getElementById('upload-preview-' + idx).classList.remove('hidden');
+                                    document.getElementById('preview-img-' + idx).src = evt.target.result;
+                                    document.getElementById('preview-name-' + idx).textContent = file.name;
+                                };
+                                reader.readAsDataURL(file);
+                            }
+                        },
+                        clearImg(idx) {
+                            document.getElementById('product_image_' + idx).value = '';
+                            document.getElementById('upload-placeholder-' + idx).classList.remove('hidden');
+                            document.getElementById('upload-preview-' + idx).classList.add('hidden');
+                            if (this.products[idx]) {
+                                this.products[idx].image_url = null;
+                            }
                         }
-                    },
-                    addProduct() {
-                        const id = Date.now().toString();
-                        this.products.push({ id, desc: "", link: "" });
-                        this.editingId = id;
-                    },
-                    editProduct(id) {
-                        this.editingId = id;
-                    },
-                    removeProduct(id) {
-                        if(this.products.length > 1) {
-                            this.products = this.products.filter(p => p.id !== id);
-                        }
-                    },
-                    copyProduct(product) {
-                        const id = Date.now().toString();
-                        this.products.push({ id, desc: product.desc, link: product.link });
-                    },
-                    closeProduct() {
-                        this.editingId = null;
-                    },
-                    previewImg(e, idx) {
-                        const file = e.target.files[0];
-                        if (file) {
-                            const reader = new FileReader();
-                            reader.onload = (evt) => {
-                                document.getElementById("upload-placeholder-"+idx).classList.add("hidden");
-                                document.getElementById("upload-preview-"+idx).classList.remove("hidden");
-                                document.getElementById("preview-img-"+idx).src = evt.target.result;
-                                document.getElementById("preview-name-"+idx).textContent = file.name;
-                            };
-                            reader.readAsDataURL(file);
-                        }
-                    },
-                    clearImg(idx) {
-                        document.getElementById("product_image_"+idx).value = "";
-                        document.getElementById("upload-placeholder-"+idx).classList.remove("hidden");
-                        document.getElementById("upload-preview-"+idx).classList.add("hidden");
-                        if(this.products[idx]) {
-                            this.products[idx].image_url = null;
-                        }
-                    }
-                }'>
+                    }">
                     <div class="flex items-center justify-between mb-5">
-                        <h3 class="text-xs font-black text-violet-600 uppercase tracking-widest flex items-center gap-2">
-                            <span class="w-5 h-5 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center text-[10px] font-black">3</span>
+                        <h3 class="text-xs font-bold text-[#0B1A3B] uppercase tracking-widest flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-md bg-[#0B1A3B] text-white flex items-center justify-center text-[10px] font-bold">2</span>
                             Product Details
                         </h3>
+                        <span class="text-xs font-medium text-slate-500" x-text="products.length + (products.length === 1 ? ' item' : ' items')"></span>
                     </div>
-
-                    @if($errors->has('products.*') || $errors->has('products'))
-                        <div class="mb-4 text-red-500 text-sm font-semibold bg-red-50 p-3 rounded-xl border border-red-100">
-                            <ul class="list-disc list-inside">
-                                @foreach($errors->get('products.*') as $messages)
-                                    @foreach($messages as $message)
-                                        <li>{{ $message }}</li>
-                                    @endforeach
-                                @endforeach
-                                @foreach($errors->get('products') as $message)
-                                    <li>{{ $message }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
 
                     <div class="space-y-4">
                         <template x-for="(product, index) in products" :key="product.id">
-                            <div class="bg-white border border-gray-200 p-5 rounded-2xl relative shadow-sm hover:shadow-md transition-shadow">
-                                
+                            <div class="bg-white border border-slate-200 p-5 rounded-xl relative">
+
                                 <!-- SUMMARY VIEW (Collapsed) -->
                                 <div x-show="editingId !== product.id" class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                    <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-slate-700">
+                                    <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-sm text-slate-700">
                                         <div class="flex items-center gap-2 min-w-0">
                                             <span class="font-bold text-slate-400 whitespace-nowrap" x-text="(index + 1) + '.'"></span>
                                             <span class="font-semibold text-slate-800 line-clamp-2" :class="{'line-through text-slate-400': product.status === 'rejected'}" x-text="product.desc || 'Unnamed Product'"></span>
+                                            <span class="bg-slate-100 text-slate-600 text-[11px] font-semibold px-2 py-0.5 rounded shrink-0" x-text="'×' + (product.qty || 1)"></span>
                                             <template x-if="product.status === 'rejected'">
                                                 <span class="bg-red-100 text-red-600 text-[10px] font-bold px-2 py-0.5 rounded shrink-0">REJECTED</span>
                                             </template>
                                         </div>
                                     </div>
-                                    
+
                                     <div class="flex items-center gap-2 self-start md:self-auto shrink-0">
-                                        <button type="button" @click="editProduct(product.id)" class="text-xs font-semibold text-violet-600 hover:text-violet-700 bg-violet-50 hover:bg-violet-100 px-3 py-1.5 rounded-lg transition-colors">Edit</button>
-                                        <button type="button" @click="copyProduct(product)" class="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors">Copy</button>
+                                        <button type="button" @click="editProduct(product.id)" class="text-xs font-semibold text-[#1652C5] hover:text-[#1243a3] bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors">Edit</button>
+                                        <button type="button" @click="copyProduct(product)" class="text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors">Copy</button>
                                         <button type="button" x-show="products.length > 1" @click="removeProduct(product.id)" class="text-xs font-semibold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-colors">Remove</button>
                                     </div>
                                 </div>
 
                                 <!-- EDIT VIEW (Expanded) -->
                                 <div x-show="editingId === product.id" x-transition.opacity>
-                                    <input type="hidden" :name="'products['+index+'][id]'" x-model="product.existing_id" x-show="product.existing_id">
+                                    <input type="hidden" :name="'items['+index+'][id]'" :value="product.existing_id || ''" :disabled="!product.existing_id">
                                     <div class="mb-4 flex items-center justify-between">
-                                        <div class="flex items-center gap-2 text-sm font-black text-slate-400 uppercase tracking-widest">
+                                        <div class="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-widest">
                                             Product <span x-text="index + 1"></span>
                                         </div>
                                     </div>
@@ -614,59 +574,78 @@
                                     <div class="mb-4">
                                         <label class="form-label">Product Description *</label>
                                         <textarea
-                                            :name="'products['+index+'][description]'"
+                                            :id="'edit_product_desc_' + index"
+                                            :name="'items['+index+'][description]'"
                                             x-model="product.desc"
+                                            @input="if (String(product.desc || '').trim()) product.needsDescription = false"
                                             rows="2"
-                                            placeholder="Be as specific as possible. E.g: 1 piece Aarong kantha stitch saree (red and white)..."
-                                            class="input-field resize-none bg-gray-50 focus:bg-white"
+                                            placeholder="Include brand, size, color, or store name..."
+                                            class="input-field resize-none bg-slate-50 focus:bg-white"
                                         ></textarea>
+                                        <div x-show="product.needsDescription" x-transition class="mt-2 flex items-start gap-2 rounded-lg bg-blue-50 border border-blue-200 px-3 py-2 text-xs text-slate-700">
+                                            <svg class="w-4 h-4 text-[#1652C5] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            <span>Please add a short product description before saving.</span>
+                                        </div>
                                     </div>
 
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                                        {{-- Quantity --}}
+                                        <div class="md:col-span-3">
+                                            <label class="form-label">Quantity *</label>
+                                            <input
+                                                type="number"
+                                                min="1"
+                                                max="9999"
+                                                :name="'items['+index+'][quantity]'"
+                                                x-model.number="product.qty"
+                                                class="input-field bg-slate-50 focus:bg-white"
+                                            >
+                                        </div>
+
                                         {{-- Product Link --}}
-                                        <div>
-                                            <label class="form-label">Product Link <span class="text-slate-400 font-normal normal-case">(optional)</span></label>
+                                        <div class="md:col-span-5">
+                                            <label class="form-label">Product Link <span class="text-slate-400 font-normal">(optional)</span></label>
                                             <div class="relative">
                                                 <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
                                                 <input
                                                     type="text"
-                                                    :name="'products['+index+'][link]'"
+                                                    :name="'items['+index+'][link]'"
                                                     x-model="product.link"
                                                     placeholder="https://..."
-                                                    class="input-field input-with-icon-left bg-gray-50 focus:bg-white"
+                                                    class="input-field input-with-icon-left bg-slate-50 focus:bg-white"
                                                 >
                                             </div>
                                         </div>
 
                                         {{-- Image Upload --}}
-                                        <div>
-                                            <label class="form-label">Product Image <span class="text-slate-400 font-normal normal-case">(optional)</span></label>
+                                        <div class="md:col-span-4">
+                                            <label class="form-label">Product Image <span class="text-slate-400 font-normal">(optional)</span></label>
                                             <div
-                                                class="upload-zone relative p-3 text-center border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-violet-500 hover:bg-violet-50 transition-all bg-gray-50"
+                                                class="upload-zone relative p-2.5 text-center border-2 border-dashed border-slate-300 rounded-xl cursor-pointer hover:border-[#1652C5] hover:bg-blue-50 transition-all bg-slate-50"
                                                 @click="document.getElementById('product_image_'+index).click()"
                                             >
                                                 <div :id="'upload-placeholder-'+index" :class="{'hidden': product.image_url}">
-                                                    <p class="text-xs font-semibold text-gray-600 flex items-center justify-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> Click to upload image</p>
+                                                    <p class="text-xs font-semibold text-slate-600 flex items-center justify-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> Upload image</p>
                                                 </div>
-                                                <div :id="'upload-preview-'+index" :class="{'hidden': !product.image_url}" class="flex items-center justify-between gap-3 text-left">
-                                                    <img :id="'preview-img-'+index" :src="product.image_url" alt="Preview" class="w-10 h-10 rounded-md object-cover border border-gray-200">
+                                                <div :id="'upload-preview-'+index" :class="{'hidden': !product.image_url}" class="flex items-center justify-between gap-2 text-left">
+                                                    <img :id="'preview-img-'+index" :src="product.image_url" alt="Preview" class="w-9 h-9 rounded-md object-cover border border-slate-200">
                                                     <p :id="'preview-name-'+index" class="text-[10px] text-slate-500 font-medium truncate flex-1" x-text="product.image_url ? 'Existing Image' : ''"></p>
-                                                    <button type="button" @click.stop="clearImg(index)" class="text-xs text-red-500 font-bold hover:bg-red-50 p-1.5 rounded-md transition-colors">Clear</button>
+                                                    <button type="button" @click.stop="clearImg(index)" class="text-xs text-red-500 font-semibold hover:bg-red-50 p-1 rounded transition-colors">Clear</button>
                                                 </div>
                                             </div>
-                                            <input type="file" :id="'product_image_'+index" :name="'products['+index+'][image]'" accept="image/*" class="hidden" @change="previewImg($event, index)">
+                                            <input type="file" :id="'product_image_'+index" :name="'items['+index+'][image]'" accept="image/*" class="hidden" @change="previewImg($event, index)">
                                         </div>
                                     </div>
-                                    
-                                    <div class="mt-5 flex items-center justify-between border-t border-gray-100 pt-4">
+
+                                    <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
                                         <button type="button" x-show="products.length > 1" @click="removeProduct(product.id)" class="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                             Remove Product
                                         </button>
                                         <div x-show="products.length <= 1"></div>
 
-                                        <button type="button" @click="closeProduct()" class="text-sm font-bold text-white bg-violet-600 hover:bg-violet-700 px-5 py-2 rounded-xl transition-colors shadow-lg shadow-violet-600/20">
-                                            Add Product
+                                        <button type="button" @click="closeProduct(product)" class="text-xs font-semibold text-white bg-[#0B1A3B] hover:bg-slate-800 px-4 py-2 rounded-lg transition-colors">
+                                            Done Editing Item
                                         </button>
                                     </div>
                                 </div>
@@ -675,7 +654,7 @@
                     </div>
 
                     <div class="mt-4 flex justify-end">
-                        <button type="button" @click="addProduct()" class="flex items-center gap-2 text-sm font-bold text-violet-600 hover:text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-xl px-5 py-2.5 transition-all shadow-sm">
+                        <button type="button" @click="addProduct()" class="flex items-center gap-2 text-xs font-semibold text-[#0B1A3B] hover:bg-slate-100 bg-white border border-slate-300 rounded-lg px-4 py-2 transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                             Add Another Product
                         </button>
@@ -687,32 +666,12 @@
             <div class="pt-2">
                 <button type="submit" id="submit-btn" class="submit-btn">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    Confirm Order
+                    Confirm & Save Changes
                 </button>
             </div>
         </form>
-    </div>
-
-    {{-- Info Box --}}
-    <div class="mt-8 mx-4 sm:mx-0 bg-amber-50 border border-amber-200 rounded-2xl p-6">
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
-                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-            </div>
-            <div>
-                <h4 class="font-bold text-amber-900 mb-1">How it works</h4>
-                <ul class="text-sm text-amber-800 space-y-1 list-disc list-inside">
-                    <li>We review your request and search for the product in Bangladesh</li>
-                    <li>We contact you on WhatsApp within 24 hours with availability & price</li>
-                    <li>After you confirm and pay, we purchase and ship directly to you</li>
-                    <li>You get full tracking updates until delivery</li>
-                </ul>
-            </div>
-        </div>
     </div>
 </section>
 
@@ -720,45 +679,12 @@
 <script>
 window.SOURCING_COUNTRIES = @json($countries->map(fn($c) => ['name' => $c->country_name, 'code' => $c->country_code])->values());
 
-function previewImage(input) {
-    if (input.files && input.files[0]) {
-        const file = input.files[0];
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            document.getElementById('upload-placeholder').classList.add('hidden');
-            document.getElementById('upload-preview').classList.remove('hidden');
-            document.getElementById('preview-img').src = e.target.result;
-            document.getElementById('preview-name').textContent = file.name;
-        };
-        reader.readAsDataURL(file);
-    }
-}
-
-function clearUpload(event) {
-    event.stopPropagation();
-    document.getElementById('product_image').value = '';
-    document.getElementById('upload-placeholder').classList.remove('hidden');
-    document.getElementById('upload-preview').classList.add('hidden');
-}
-
-function handleDrop(event) {
-    event.preventDefault();
-    document.getElementById('upload-zone').classList.remove('dragover');
-    const files = event.dataTransfer.files;
-    if (files.length > 0) {
-        const input = document.getElementById('product_image');
-        const dt = new DataTransfer();
-        dt.items.add(files[0]);
-        input.files = dt.files;
-        previewImage(input);
-    }
-}
-
-// Show loading state on submit
-document.getElementById('sourcing-form').addEventListener('submit', function() {
+// Show loading state on submit only if validation passed
+document.getElementById('sourcing-form').addEventListener('submit', function(e) {
+    if (e.defaultPrevented) return;
     const btn = document.getElementById('submit-btn');
     btn.disabled = true;
-    btn.innerHTML = `<svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Submitting...`;
+    btn.innerHTML = `<svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Saving...`;
 });
 </script>
 @endpush

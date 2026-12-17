@@ -78,6 +78,20 @@ class SourcingRequest extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (self $request): void {
+            $table = $request->getTable();
+            \App\Support\SchemaGuard::ensureSourcingRequestsColumns();
+
+            $columns = \App\Support\SchemaGuard::columns($table);
+            if ($columns !== []) {
+                foreach (array_keys($request->attributes) as $attr) {
+                    if (! isset($columns[$attr])) {
+                        unset($request->attributes[$attr]);
+                    }
+                }
+            }
+        });
+
         static::created(function (self $request): void {
             if ($request->status === self::STATUS_DRAFT) {
                 return;

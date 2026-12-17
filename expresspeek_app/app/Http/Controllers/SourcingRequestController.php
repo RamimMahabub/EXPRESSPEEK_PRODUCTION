@@ -71,105 +71,109 @@ class SourcingRequestController extends Controller
             'products.*.link'        => 'nullable|url|max:1000',
             'products.*.image'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ], [
+            'products.*.description.required' => 'Please describe the product you would like us to source so we can find the right item for you.',
             'products.*.link.url' => 'Please enter a valid URL for the product link (make sure it starts with http:// or https://).'
         ]);
-
-        $sourcing = null;
-        if (auth()->check() && $request->filled('sourcing_request_id')) {
-            $sourcing = SourcingRequest::where('id', $request->sourcing_request_id)
-                ->where('user_id', auth()->id())
-                ->where('status', SourcingRequest::STATUS_DRAFT)
-                ->first();
-        }
-
-        if ($sourcing) {
-            $sourcing->update([
-                'customer_is_business'   => $data['customer_is_business'] ?? false,
-                'customer_company'       => $data['customer_company'] ?? null,
-                'customer_name'          => $data['customer_name'],
-                'customer_country'       => $data['customer_country'] ?? null,
-                'customer_country_code'  => $data['customer_country_code'] ?? null,
-                'customer_address'       => $data['customer_address'] ?? null,
-                'customer_address2'      => $data['customer_address2'] ?? null,
-                'customer_address3'      => $data['customer_address3'] ?? null,
-                'customer_city'          => $data['customer_city'] ?? null,
-                'customer_state'         => $data['customer_state'] ?? null,
-                'customer_postal_code'   => $data['customer_postal_code'] ?? null,
-                'customer_email'         => $data['customer_email'] ?? null,
-                'customer_phone_type'    => $data['customer_phone_type'] ?? null,
-                'whatsapp_country_code'  => $data['whatsapp_country_code'],
-                'whatsapp_number'        => $data['whatsapp_number'],
-                'destination_country'    => $data['destination_country'],
-                'destination_country_code' => $data['destination_country_code'] ?? null,
-                'destination_address'    => $data['destination_address'],
-                'destination_address2'   => $data['destination_address2'] ?? null,
-                'destination_address3'   => $data['destination_address3'] ?? null,
-                'destination_city'       => $data['destination_city'],
-                'destination_state'      => $data['destination_state'] ?? null,
-                'destination_postal_code'=> $data['destination_postal_code'] ?? null,
-                'status'                 => SourcingRequest::STATUS_NEW,
-            ]);
-            // Clear existing draft items
-            $sourcing->items()->delete();
-        } else {
-            $sourcing = SourcingRequest::create([
-                'reference_number'       => SourcingRequest::generateReferenceNumber(),
-                'tracking_number'        => Shipment::generateTrackingNumber(),
-                'customer_is_business'   => $data['customer_is_business'] ?? false,
-                'customer_company'       => $data['customer_company'] ?? null,
-                'customer_name'          => $data['customer_name'],
-                'customer_country'       => $data['customer_country'] ?? null,
-                'customer_country_code'  => $data['customer_country_code'] ?? null,
-                'customer_address'       => $data['customer_address'] ?? null,
-                'customer_address2'      => $data['customer_address2'] ?? null,
-                'customer_address3'      => $data['customer_address3'] ?? null,
-                'customer_city'          => $data['customer_city'] ?? null,
-                'customer_state'         => $data['customer_state'] ?? null,
-                'customer_postal_code'   => $data['customer_postal_code'] ?? null,
-                'customer_email'         => $data['customer_email'] ?? null,
-                'customer_phone_type'    => $data['customer_phone_type'] ?? null,
-                'whatsapp_country_code'  => $data['whatsapp_country_code'],
-                'whatsapp_number'        => $data['whatsapp_number'],
-                'destination_country'    => $data['destination_country'],
-                'destination_country_code' => $data['destination_country_code'] ?? null,
-                'destination_address'    => $data['destination_address'],
-                'destination_address2'   => $data['destination_address2'] ?? null,
-                'destination_address3'   => $data['destination_address3'] ?? null,
-                'destination_city'       => $data['destination_city'],
-                'destination_state'      => $data['destination_state'] ?? null,
-                'destination_postal_code'=> $data['destination_postal_code'] ?? null,
-                'status'                 => SourcingRequest::STATUS_NEW,
-                'user_id'                => auth()->id(), // null if guest
-            ]);
-        }
 
         $manager = new ImageManager(new Driver());
 
         foreach ($request->file('products', []) as $index => $files) {
             if (isset($files['image']) && $files['image']->isValid()) {
                 $file = $files['image'];
-                
+
                 // Read and optimize the image
                 $image = $manager->read($file->getPathname());
                 $image->scaleDown(width: 800);
                 $encoded = $image->toWebp(quality: 80);
-                
+
                 // Store using Intervention's encoded data
                 $filename = 'sourcing-images/' . Str::uuid() . '.webp';
                 Storage::disk('public')->put($filename, $encoded->toString());
-                
+
                 $data['products'][$index]['image_path'] = $filename;
             }
         }
 
-        foreach ($data['products'] as $productData) {
-            $sourcing->items()->create([
-                'product_description' => $productData['description'],
-                'quantity'            => max((int) ($productData['quantity'] ?? 1), 1),
-                'product_link'        => $productData['link'] ?? null,
-                'product_image'       => $productData['image_path'] ?? null,
-            ]);
-        }
+        $sourcing = DB::transaction(function () use ($request, $data) {
+            $sourcing = null;
+            if (auth()->check() && $request->filled('sourcing_request_id')) {
+                $sourcing = SourcingRequest::where('id', $request->sourcing_request_id)
+                    ->where('user_id', auth()->id())
+                    ->where('status', SourcingRequest::STATUS_DRAFT)
+                    ->first();
+            }
+
+            if ($sourcing) {
+                $sourcing->update([
+                    'customer_is_business'   => $data['customer_is_business'] ?? false,
+                    'customer_company'       => $data['customer_company'] ?? null,
+                    'customer_name'          => $data['customer_name'],
+                    'customer_country'       => $data['customer_country'] ?? null,
+                    'customer_country_code'  => $data['customer_country_code'] ?? null,
+                    'customer_address'       => $data['customer_address'] ?? null,
+                    'customer_address2'      => $data['customer_address2'] ?? null,
+                    'customer_address3'      => $data['customer_address3'] ?? null,
+                    'customer_city'          => $data['customer_city'] ?? null,
+                    'customer_state'         => $data['customer_state'] ?? null,
+                    'customer_postal_code'   => $data['customer_postal_code'] ?? null,
+                    'customer_email'         => $data['customer_email'] ?? null,
+                    'customer_phone_type'    => $data['customer_phone_type'] ?? null,
+                    'whatsapp_country_code'  => $data['whatsapp_country_code'],
+                    'whatsapp_number'        => $data['whatsapp_number'],
+                    'destination_country'    => $data['destination_country'],
+                    'destination_country_code' => $data['destination_country_code'] ?? null,
+                    'destination_address'    => $data['destination_address'],
+                    'destination_address2'   => $data['destination_address2'] ?? null,
+                    'destination_address3'   => $data['destination_address3'] ?? null,
+                    'destination_city'       => $data['destination_city'],
+                    'destination_state'      => $data['destination_state'] ?? null,
+                    'destination_postal_code'=> $data['destination_postal_code'] ?? null,
+                    'status'                 => SourcingRequest::STATUS_NEW,
+                ]);
+                $sourcing->items()->delete();
+            } else {
+                $sourcing = SourcingRequest::create([
+                    'reference_number'       => SourcingRequest::generateReferenceNumber(),
+                    'tracking_number'        => Shipment::generateTrackingNumber(),
+                    'customer_is_business'   => $data['customer_is_business'] ?? false,
+                    'customer_company'       => $data['customer_company'] ?? null,
+                    'customer_name'          => $data['customer_name'],
+                    'customer_country'       => $data['customer_country'] ?? null,
+                    'customer_country_code'  => $data['customer_country_code'] ?? null,
+                    'customer_address'       => $data['customer_address'] ?? null,
+                    'customer_address2'      => $data['customer_address2'] ?? null,
+                    'customer_address3'      => $data['customer_address3'] ?? null,
+                    'customer_city'          => $data['customer_city'] ?? null,
+                    'customer_state'         => $data['customer_state'] ?? null,
+                    'customer_postal_code'   => $data['customer_postal_code'] ?? null,
+                    'customer_email'         => $data['customer_email'] ?? null,
+                    'customer_phone_type'    => $data['customer_phone_type'] ?? null,
+                    'whatsapp_country_code'  => $data['whatsapp_country_code'],
+                    'whatsapp_number'        => $data['whatsapp_number'],
+                    'destination_country'    => $data['destination_country'],
+                    'destination_country_code' => $data['destination_country_code'] ?? null,
+                    'destination_address'    => $data['destination_address'],
+                    'destination_address2'   => $data['destination_address2'] ?? null,
+                    'destination_address3'   => $data['destination_address3'] ?? null,
+                    'destination_city'       => $data['destination_city'],
+                    'destination_state'      => $data['destination_state'] ?? null,
+                    'destination_postal_code'=> $data['destination_postal_code'] ?? null,
+                    'status'                 => SourcingRequest::STATUS_NEW,
+                    'user_id'                => auth()->id(),
+                ]);
+            }
+
+            foreach ($data['products'] as $productData) {
+                $sourcing->items()->create([
+                    'product_description' => $productData['description'],
+                    'quantity'            => max((int) ($productData['quantity'] ?? 1), 1),
+                    'product_link'        => $productData['link'] ?? null,
+                    'product_image'       => $productData['image_path'] ?? null,
+                ]);
+            }
+
+            return $sourcing;
+        });
 
         return redirect()
             ->route('sourcing.success', ['ref' => $sourcing->reference_number])

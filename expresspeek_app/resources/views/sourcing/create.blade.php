@@ -347,6 +347,7 @@
                             <div x-data='{
                                 products: @json($mappedProducts),
                                 editingId: null,
+                                guidedProductId: null,
                                 init() {
                                     const hasOld = {{ count(old('products', [])) > 0 ? 'true' : 'false' }};
                                     if (!hasOld) {
@@ -365,6 +366,18 @@
                                         this.editingId = this.products[0].id;
                                     }
 
+                                    const form = document.getElementById("sourcing-form");
+                                    if (form) {
+                                        form.addEventListener("submit", (e) => {
+                                            const missingIdx = this.products.findIndex(p => !String(p.desc || "").trim());
+                                            if (missingIdx !== -1) {
+                                                e.preventDefault();
+                                                e.stopImmediatePropagation();
+                                                this.guideToDescription(missingIdx);
+                                            }
+                                        }, true);
+                                    }
+
                                     this.$watch("products", value => {
                                         try {
                                             const toSave = value.map(p => ({
@@ -378,10 +391,24 @@
                                         } catch(e) {}
                                     }, { deep: true });
                                 },
+                                guideToDescription(idx) {
+                                    const item = this.products[idx];
+                                    if (!item) return;
+                                    this.editingId = item.id;
+                                    this.guidedProductId = item.id;
+                                    this.$nextTick(() => {
+                                        const el = document.getElementById("product_desc_" + idx);
+                                        if (el) {
+                                            el.scrollIntoView({ behavior: "smooth", block: "center" });
+                                            setTimeout(() => el.focus(), 200);
+                                        }
+                                    });
+                                },
                                 addProduct() {
                                     const id = Date.now().toString();
                                     this.products.push({ id, desc: "", quantity: 1, link: "", imagePreview: null });
                                     this.editingId = id;
+                                    this.guidedProductId = null;
                                 },
                                 editProduct(id) {
                                     this.editingId = id;
@@ -395,7 +422,13 @@
                                     const id = Date.now().toString();
                                     this.products.push({ id, desc: product.desc, quantity: Math.max(parseInt(product.quantity || 1, 10) || 1, 1), link: product.link, imagePreview: null });
                                 },
-                                closeProduct() {
+                                closeProduct(idx) {
+                                    const item = this.products[idx];
+                                    if (item && !String(item.desc || "").trim()) {
+                                        this.guideToDescription(idx);
+                                        return;
+                                    }
+                                    this.guidedProductId = null;
                                     this.editingId = null;
                                 },
                                 previewImg(e, idx) {
@@ -497,15 +530,21 @@
                                                 </div>
 
                                                 <div class="mb-4">
-                                                    <label class="ep-label" :for="'product_desc_'+index">Product Description <span class="text-red-600">*</span></label>
+                                                    <label class="ep-label" :for="'product_desc_'+index">{{ $isBn ? 'পণ্যের বিবরণ' : 'Product Description' }} <span class="text-red-600">*</span></label>
                                                     <textarea
                                                         :id="'product_desc_'+index"
                                                         :name="'products['+index+'][description]'"
                                                         x-model="product.desc"
+                                                        @input="if (String(product.desc || '').trim()) guidedProductId = null"
                                                         rows="3"
-                                                        placeholder="Include brand, quantity, size, color, or store name (e.g. 2 pcs Aarong cotton panjabi, size L, navy blue)"
-                                                        class="ep-textarea resize-none"
+                                                        placeholder="{{ $isBn ? 'পণ্যের নাম, ব্র্যান্ড, সাইজ, রঙ বা দোকানের নাম লিখুন (যেমন: ২টি আড়ং কটন পাঞ্জাবি, সাইজ L, নেভি ব্লু)' : 'Include brand, size, color, or store name (e.g. Aarong cotton panjabi, size L, navy blue)' }}"
+                                                        :class="guidedProductId === product.id ? 'border-[#1652C5] ring-2 ring-[#1652C5]/20 bg-white' : ''"
+                                                        class="ep-textarea resize-none transition-all"
                                                     ></textarea>
+                                                    <div x-show="guidedProductId === product.id" x-cloak class="mt-2 flex items-start gap-2 rounded-lg border border-[#BFD6FF] bg-[#EFF5FF] px-3.5 py-2.5 text-xs text-[#0B1A3B]">
+                                                        <svg class="w-4 h-4 text-[#1652C5] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                        <span>{{ $isBn ? 'এগিয়ে যাওয়ার আগে আপনি কোন পণ্যটি কিনতে চান তা সংক্ষেপে লিখুন (যেমন: নাম, ব্র্যান্ড, সাইজ বা রঙ), যাতে আমাদের টিম সঠিক পণ্যটি খুঁজে বের করতে পারে।' : 'Please add a short description of the product (name, brand, size, or color) before continuing so our team can find the exact item for you.' }}</span>
+                                                    </div>
                                                 </div>
 
                                                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
@@ -558,7 +597,7 @@
                                                 </div>
 
                                                 <div class="mt-4 pt-3 border-t border-[#DCE2EC] flex justify-end">
-                                                    <button type="button" @click="closeProduct()" class="ep-btn ep-btn-navy py-2 px-4 text-xs">
+                                                    <button type="button" @click="closeProduct(index)" class="ep-btn ep-btn-navy py-2 px-4 text-xs">
                                                         Save Item to Cart
                                                     </button>
                                                 </div>
@@ -708,7 +747,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 window.SOURCING_COUNTRIES = @json($countries->map(fn($c) => ['name' => $c->country_name, 'code' => $c->country_code])->values());
 
-document.getElementById('sourcing-form').addEventListener('submit', function() {
+document.getElementById('sourcing-form').addEventListener('submit', function(e) {
+    if (e.defaultPrevented) return;
     const btn = document.getElementById('submit-btn');
     btn.disabled = true;
     btn.innerHTML = `<svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Submitting Request...`;

@@ -157,72 +157,89 @@ class SourcingRequestController extends Controller
                 ->with('error', 'You can only edit requests that have rejected products.');
         }
 
+        if (!$request->has('items') && $request->has('products')) {
+            $request->merge(['items' => $request->input('products')]);
+        }
+
         $validated = $request->validate([
-            'customer_name' => 'required|string|max:255',
-            'whatsapp_country_code' => 'required|string|max:10',
-            'whatsapp_number' => 'required|string|max:50',
-            'destination_country' => 'required|string|max:255',
-            'destination_country_code' => 'required|string|size:2',
-            'destination_address' => 'required|string|max:1000',
-            'destination_city' => 'required|string|max:255',
-            'destination_state' => 'nullable|string|max:255',
-            'destination_postal_code' => 'nullable|string|max:50',
-            'items' => 'required|array|min:1',
-            'items.*.description' => 'required|string|max:1000',
-            'items.*.link' => 'nullable|url|max:2000',
-            'items.*.image' => 'nullable|image|max:5120',
-            'items.*.id' => 'nullable|exists:sourcing_request_items,id'
+            'customer_name'            => 'required|string|max:255',
+            'customer_email'           => 'nullable|email|max:255',
+            'customer_phone_type'      => 'nullable|string|max:30',
+            'whatsapp_country_code'    => 'required|string|max:10',
+            'whatsapp_number'          => 'required|string|max:50',
+            'destination_country'      => 'required|string|max:255',
+            'destination_country_code' => 'nullable|string|max:10',
+            'destination_address'      => 'required|string|max:1000',
+            'destination_address2'     => 'nullable|string|max:1000',
+            'destination_address3'     => 'nullable|string|max:1000',
+            'destination_city'         => 'required|string|max:255',
+            'destination_state'        => 'nullable|string|max:255',
+            'destination_postal_code'  => 'nullable|string|max:50',
+            'items'                    => 'required|array|min:1',
+            'items.*.description'      => 'required|string|max:1000',
+            'items.*.quantity'         => 'nullable|integer|min:1|max:9999',
+            'items.*.link'             => 'nullable|string|max:2000',
+            'items.*.image'            => 'nullable|image|max:5120',
+            'items.*.id'               => 'nullable|integer|exists:sourcing_request_items,id',
         ]);
 
-        $sourcingRequest->update([
-            'customer_name' => $validated['customer_name'],
-            'whatsapp_country_code' => $validated['whatsapp_country_code'],
-            'whatsapp_number' => $validated['whatsapp_number'],
-            'destination_country' => $validated['destination_country'],
-            'destination_country_code' => $validated['destination_country_code'],
-            'destination_address' => $validated['destination_address'],
-            'destination_city' => $validated['destination_city'],
-            'destination_state' => $validated['destination_state'],
-            'destination_postal_code' => $validated['destination_postal_code'],
-        ]);
+        DB::transaction(function () use ($validated, $sourcingRequest) {
+            $sourcingRequest->update([
+                'customer_name'            => $validated['customer_name'],
+                'customer_email'           => $validated['customer_email'] ?? $sourcingRequest->customer_email,
+                'customer_phone_type'      => $validated['customer_phone_type'] ?? $sourcingRequest->customer_phone_type,
+                'whatsapp_country_code'    => $validated['whatsapp_country_code'],
+                'whatsapp_number'          => $validated['whatsapp_number'],
+                'destination_country'      => $validated['destination_country'],
+                'destination_country_code' => $validated['destination_country_code'] ?? $sourcingRequest->destination_country_code,
+                'destination_address'      => $validated['destination_address'],
+                'destination_address2'     => $validated['destination_address2'] ?? null,
+                'destination_address3'     => $validated['destination_address3'] ?? null,
+                'destination_city'         => $validated['destination_city'],
+                'destination_state'        => $validated['destination_state'] ?? null,
+                'destination_postal_code'  => $validated['destination_postal_code'] ?? null,
+            ]);
 
-        // Process items
-        $existingItemIds = [];
-        
-        foreach ($validated['items'] as $itemData) {
-            $imagePath = null;
-            if (isset($itemData['image'])) {
-                $imagePath = $itemData['image']->store('sourcing_images', 'public');
-            }
+            $existingItemIds = [];
 
-            if (isset($itemData['id'])) {
-                $existingItemIds[] = $itemData['id'];
-                $item = $sourcingRequest->items()->find($itemData['id']);
-                if ($item) {
-                    $updateData = [
-                        'product_description' => $itemData['description'],
-                        'product_link' => $itemData['link'] ?? null,
-                    ];
-                    if ($imagePath) {
-                        $updateData['product_image'] = $imagePath;
-                    }
-                    // Clear rejection status since it has been edited
-                    $updateData['status'] = null;
-                    $updateData['rejection_reason'] = null;
-                    $item->update($updateData);
+            foreach ($validated['items'] as $itemData) {
+                $imagePath = null;
+                if (!empty($itemData['image'])) {
+                    $imagePath = $itemData['image']->store('sourcing_images', 'public');
                 }
-            } else {
+
+                $quantity = max(1, (int) ($itemData['quantity'] ?? 1));
+
+                if (!empty($itemData['id'])) {
+                    $item = $sourcingRequest->items()->find($itemData['id']);
+                    if ($item) {
+                        $existingItemIds[] = $item->id;
+                        $updateData = [
+                            'product_description' => $itemData['description'],
+                            'quantity'            => $quantity,
+                            'product_link'        => $itemData['link'] ?? null,
+                            'status'              => null,
+                            'rejection_reason'    => null,
+                        ];
+                        if ($imagePath) {
+                            $updateData['product_image'] = $imagePath;
+                        }
+                        $item->update($updateData);
+                        continue;
+                    }
+                }
+
                 $newItem = $sourcingRequest->items()->create([
                     'product_description' => $itemData['description'],
-                    'product_link' => $itemData['link'] ?? null,
-                    'product_image' => $imagePath,
+                    'quantity'            => $quantity,
+                    'product_link'        => $itemData['link'] ?? null,
+                    'product_image'       => $imagePath,
                 ]);
                 $existingItemIds[] = $newItem->id;
             }
-        }
 
-        // Delete removed items
-        $sourcingRequest->items()->whereNotIn('id', $existingItemIds)->delete();
+            $sourcingRequest->items()->whereNotIn('id', $existingItemIds)->delete();
+        });
 
         if ($request->filled('return_to')) {
             return redirect($request->return_to)
